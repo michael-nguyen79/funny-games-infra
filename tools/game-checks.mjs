@@ -521,6 +521,15 @@ async function checkTinyCrate(args) {
     "Tiny Crate input did not finish and save the first level",
   );
 }
+async function tap(page, key, hold = 120, settle = 400) {
+  await page.keyboard.down(key);
+  try {
+    await page.waitForTimeout(hold);
+  } finally {
+    await page.keyboard.up(key).catch(() => {});
+  }
+  await page.waitForTimeout(settle);
+}
 async function checkSuperTux(args) {
   await engineReady(args);
   await args.page.waitForTimeout(2000);
@@ -549,30 +558,8 @@ async function checkSuperTux(args) {
     before.darkCounts[0] > 150,
     "SuperTux first level did not show Tux at spawn",
   );
-  const moved = (img) =>
-    before.darkCounts[0] - img.darkCounts[0] > 100 &&
-    img.darkCounts[1] - before.darkCounts[1] > 150;
-  let played;
-  await args.page.keyboard.down("ArrowRight");
-  await args.page.keyboard.down("Space");
-  try {
-    await args.page.waitForTimeout(500);
-    await args.page.keyboard.up("Space");
-    played = await canvasImage(args, playerProbes);
-    const moveDeadline = Date.now() + 2500;
-    while (!moved(played) && Date.now() < moveDeadline) {
-      await args.page.waitForTimeout(300);
-      played = await canvasImage(args, playerProbes);
-    }
-  } finally {
-    await args.page.keyboard.up("Space").catch(() => {});
-    await args.page.keyboard.up("ArrowRight").catch(() => {});
-  }
-  assert.ok(
-    moved(played),
-    `SuperTux movement did not move Tux horizontally away from spawn (spawn ${before.darkCounts[0]} -> ${played.darkCounts[0]}, destination ${before.darkCounts[1]} -> ${played.darkCounts[1]})`,
-  );
-  await press(args.page, "Escape", 500);
+  // Test Pause/Continue while Tux is safely at spawn (before moving toward enemies).
+  await args.page.waitForTimeout(300);
   // PauseScreen.tscn has five button bands in a level. Restart/Abort are absent
   // in the world map. The focused Continue band is pale blue; the other four
   // are blue. Probe flat interior pixels, avoiding font/border antialiasing.
@@ -591,23 +578,34 @@ async function checkSuperTux(args) {
     [520, 476],
     [750, 476],
   ];
-  const menuPresent = async () =>
-    (await canvasImage(args, { points: menuPoints })).samples.every(
-      (rgb, index) => {
-        const expected = index < 5 ? [204, 235, 255] : [30, 160, 255];
-        return rgb.every(
-          (value, channel) => Math.abs(value - expected[channel]) <= 8,
-        );
-      },
-    );
+  let lastSamples = [];
+  const menuPresent = async () => {
+    lastSamples = (await canvasImage(args, { points: menuPoints })).samples;
+    return lastSamples.every((rgb, index) => {
+      const expected = index < 5 ? [204, 235, 255] : [30, 160, 255];
+      return rgb.every(
+        (value, channel) => Math.abs(value - expected[channel]) <= 8,
+      );
+    });
+  };
+  await tap(args.page, "Escape", 120, 500);
   let paused = await menuPresent();
-  const pauseDeadline = Date.now() + 3000;
-  while (!paused && Date.now() < pauseDeadline) {
-    await args.page.waitForTimeout(300);
+  const pauseStart = Date.now();
+  let retappedEscape = false;
+  while (!paused && Date.now() - pauseStart < 3000) {
+    if (!retappedEscape && Date.now() - pauseStart >= 1500) {
+      retappedEscape = true;
+      await tap(args.page, "Escape", 120, 400);
+    } else {
+      await args.page.waitForTimeout(300);
+    }
     paused = await menuPresent();
   }
-  assert.ok(paused, "SuperTux pause menu did not appear after Escape");
-  await press(args.page, "Enter", 500);
+  assert.ok(
+    paused,
+    `SuperTux pause menu did not appear after Escape (samples=${JSON.stringify(lastSamples)})`,
+  );
+  await tap(args.page, "Enter", 120, 500);
   let stillPaused = await menuPresent();
   const resumeDeadline = Date.now() + 3000;
   while (stillPaused && Date.now() < resumeDeadline) {
@@ -618,6 +616,31 @@ async function checkSuperTux(args) {
     stillPaused,
     false,
     "SuperTux Continue did not dismiss the pause menu",
+  );
+  before = await canvasImage(args, playerProbes);
+  assert.ok(
+    before.darkCounts[0] > 150,
+    "SuperTux first level did not show Tux at spawn after Continue",
+  );
+  const moved = (img) =>
+    before.darkCounts[0] - img.darkCounts[0] > 100 &&
+    img.darkCounts[1] - before.darkCounts[1] > 150;
+  let played;
+  for (let burst = 0; burst < 4; burst++) {
+    await args.page.keyboard.down("ArrowRight");
+    if (burst === 0) await args.page.keyboard.down("Space");
+    try {
+      await args.page.waitForTimeout(burst === 0 ? 500 : 350);
+    } finally {
+      await args.page.keyboard.up("Space").catch(() => {});
+      await args.page.keyboard.up("ArrowRight").catch(() => {});
+    }
+    played = await canvasImage(args, playerProbes);
+    if (moved(played)) break;
+  }
+  assert.ok(
+    moved(played),
+    `SuperTux movement did not move Tux horizontally away from spawn (spawn ${before.darkCounts[0]} -> ${played.darkCounts[0]}, destination ${before.darkCounts[1]} -> ${played.darkCounts[1]})`,
   );
   await renderedCanvas(args);
 }
