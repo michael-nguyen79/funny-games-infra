@@ -100,12 +100,15 @@ function fileMetadata(id, filename) {
   validateAssetPath(id, filename);
   const extension = path.extname(filename).toLowerCase();
   const contentType =
-    id === "stitchfall" &&
-    /^index\.(?:wasm|pck)(?:\.gz)?\.part[0-9]+$/.test(filename)
+    (id === "babylonjs-boomer-shooter" && extension === ".bin") ||
+    (["spppd", "drive-mad"].includes(id) && extension === ".data")
       ? "application/octet-stream"
-      : extension === ".pck" && !games.get(id)?.engine?.startsWith("godot")
-        ? undefined
-        : types[extension];
+      : id === "stitchfall" &&
+          /^index\.(?:wasm|pck)(?:\.gz)?\.part[0-9]+$/.test(filename)
+        ? "application/octet-stream"
+        : extension === ".pck" && !games.get(id)?.engine?.startsWith("godot")
+          ? undefined
+          : types[extension];
   if (!contentType) throw new Error(`Unsupported public asset: ${filename}`);
   const cacheControl = /(^|\/)(sw|service-worker)\.js$/i.test(filename)
     ? revalidate

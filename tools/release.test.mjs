@@ -41,6 +41,16 @@ for (const [id, sourceRepository, asset, contentType] of [
     "application/octet-stream",
   ],
   ["mah", "mah", "browserconfig.xml", "application/xml"],
+  [
+    "babylonjs-boomer-shooter",
+    "babylonjs-boomer-shooter",
+    "kit.bin",
+    "application/octet-stream",
+  ],
+  ["drive-mad", "drive-mad", "game.data", "application/octet-stream"],
+  ["junction", "junction", "game.js", "application/javascript"],
+  ["rookie", "rookie", "game.js", "application/javascript"],
+  ["spppd", "spppd", "game.data", "application/octet-stream"],
 ]) {
   test(`packages ${id} with its trusted repository and public binary/data MIME`, async () => {
     const f = await fixture();
@@ -94,6 +104,8 @@ test("allows only the declared Stitchfall raw chunk filename patterns", async ()
 for (const [id, name] of [
   ["2048", "index.wasm.part0"],
   ["2048", "backup.pck"],
+  ["2048", "private.bin"],
+  ["2048", "game.data"],
   ["stitchfall", "private.pck.part0"],
   ["stitchfall", "index.pck.part-1"],
   ["stitchfall", "index.wasm.gz"],
