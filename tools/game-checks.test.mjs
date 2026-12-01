@@ -166,7 +166,7 @@ test("animated engine-like canvas which ignores input cannot pass SuperTux", asy
     verifyGameInPortal(browser, {
       id: "supertux-classic",
       entrypoint: `${origin}/animated-canvas`,
-      timeoutMs: 2000,
+      timeoutMs: 15000,
     }),
     /SuperTux.*(?:spawn|movement|pause)/,
   );
