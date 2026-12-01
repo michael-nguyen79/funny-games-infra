@@ -23,6 +23,96 @@ const game = {
   saveSchemaVersion: 1,
 };
 const repository = "michael-nguyen79/2048";
+
+for (const [id, sourceRepository, asset, contentType] of [
+  ["rota", "ROTA", "index.pck", "application/octet-stream"],
+  [
+    "supertux-classic",
+    "SuperTux-Classic",
+    "index.pck",
+    "application/octet-stream",
+  ],
+  ["tiny-crate", "tiny_crate", "index.pck", "application/octet-stream"],
+  ["openhole", "openhole", "index.pck", "application/octet-stream"],
+  [
+    "stitchfall",
+    "stitchfall",
+    "index.wasm.gz.part0",
+    "application/octet-stream",
+  ],
+  ["mah", "mah", "browserconfig.xml", "application/xml"],
+]) {
+  test(`packages ${id} with its trusted repository and public binary/data MIME`, async () => {
+    const f = await fixture();
+    await writeFile(path.join(f.sourceDir, asset), Buffer.from([0, 1, 2, 255]));
+    const manifest = await packageRelease({
+      ...f,
+      game: { ...game, id },
+      releaseId,
+      sourceRevision: revision,
+    });
+    assert.equal(manifest.repository, `michael-nguyen79/${sourceRepository}`);
+    assert.equal(manifest.bucket, `fg-game-${id}-prod`);
+    assert.equal(
+      manifest.files.find((file) => file.path === asset).contentType,
+      contentType,
+    );
+    assert.equal(
+      manifest.files.find((file) => file.path === asset).cacheControl,
+      "public, max-age=31536000, immutable",
+    );
+    assert.deepEqual((await readBundle(f.outputDir)).manifest, manifest);
+  });
+}
+
+test("allows only the declared Stitchfall raw chunk filename patterns", async () => {
+  const f = await fixture();
+  for (const name of [
+    "index.wasm.part0",
+    "index.pck.part12",
+    "index.wasm.gz.part2",
+  ]) {
+    await writeFile(path.join(f.sourceDir, name), "chunk");
+  }
+  const manifest = await packageRelease({
+    ...f,
+    game: { ...game, id: "stitchfall" },
+    releaseId,
+    sourceRevision: revision,
+  });
+  assert.equal(
+    manifest.files.filter(
+      (file) => file.contentType === "application/octet-stream",
+    ).length,
+    3,
+  );
+  assert.ok(
+    manifest.files.every((file) => !Object.hasOwn(file, "contentEncoding")),
+  );
+});
+
+for (const [id, name] of [
+  ["2048", "index.wasm.part0"],
+  ["2048", "backup.pck"],
+  ["stitchfall", "private.pck.part0"],
+  ["stitchfall", "index.pck.part-1"],
+  ["stitchfall", "index.wasm.gz"],
+]) {
+  test(`rejects unsupported binary path ${name} for ${id}`, async () => {
+    const f = await fixture();
+    await writeFile(path.join(f.sourceDir, name), "unexpected binary");
+    await assert.rejects(
+      packageRelease({
+        ...f,
+        game: { ...game, id },
+        releaseId,
+        sourceRevision: revision,
+      }),
+      /unsupported public asset/i,
+    );
+  });
+}
+
 const releaseScript = fileURLToPath(new URL("./release.mjs", import.meta.url));
 const actionEnv = {
   GITHUB_ACTIONS: "true",

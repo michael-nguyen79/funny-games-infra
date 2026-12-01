@@ -1,5 +1,6 @@
 node_modules/
 .release/
 .superpowers/
+test-results/
 .env*
 *.pem

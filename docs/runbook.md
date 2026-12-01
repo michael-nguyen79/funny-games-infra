@@ -13,7 +13,9 @@ Repository variable: `CLOUDFLARE_ACCOUNT_ID`.
 
 Each credential has Object Read & Write access to exactly one production R2 bucket. Production environments allow only the exact default branch, not arbitrary branches or tags. No provisioning token, Workers token, DNS permission or account admin key is needed by game CI.
 
-The Linux runner is pinned to Ubuntu 24.04 to remain compatible with locked Playwright versions; it does not follow ubuntu-latest image rollovers.
+The Linux runner is pinned to Ubuntu 24.04 to remain compatible with locked Playwright versions; it does not follow ubuntu-latest image rollovers. Mah builds on Node 26. Godot adapters use pinned official 3.6.2, 4.7 or 4.7.2 editors, single-threaded Web templates and their existing native project settings. `tools/install-godot.mjs VERSION DIRECTORY` writes the verified editor path to `GODOT_BIN` in the Actions environment.
+
+Cache only the installed `godot`, `._sc_` and required `editor_data/templates/` or `editor_data/export_templates/` paths. The installer rejects corrupted, extra or symlinked cache entries; exclude editor settings, logs and other runtime-generated data. Official archive and extracted-file checksums are pinned in `tools/godot-releases.json`.
 
 ## Build and release
 
@@ -32,6 +34,8 @@ A failed upload may leave a partial immutable prefix. Rerun **all jobs** to buil
 
 Never run `sync --delete`, delete published releases by age, or reuse a release ID for changed bytes. A versioned PWA stays pinned to its installed URL. Code rollback does not roll back save data.
 
+The six newer game workflows retain their large checked build bundles for one day to limit GitHub artifact storage. Ready R2 releases remain available. If a build artifact has expired, rerun all jobs to create a fresh release identity instead of retrying publication without its checked artifact.
+
 ## Infrastructure
 
 Bucket names are `fg-game-{id}-prod`; custom domains are `{id}.funnygames.dpdns.org`, minimum TLS 1.2. Standard storage/default jurisdiction and automatic location are intentional. Managed `r2.dev` access is disabled. `infra/inventory.json` records the observed resource state.
@@ -40,7 +44,7 @@ The release Cache Rule respects object metadata and disables edge caching for 4x
 
 Smart Tiered Cache is enabled for the zone through `cache/tiered_cache_smart_topology_enable`. It consolidates edge cache misses through an upper tier near R2. The observed configuration is recorded in `infra/inventory.json`.
 
-The response-header rule `fg_game_error_no_store` sets `Cache-Control: no-store` for HTTP 400–599 responses on the five exact game hostnames. It applies to all paths on those hosts. The existing release Cache Rule separately prevents edge caching of errors under `/releases/`; response-header transforms control the headers sent to browsers after Cloudflare's cache decision. Successful immutable releases retain `public, max-age=31536000, immutable`; service workers retain `no-cache, max-age=0, must-revalidate`.
+The response-header rule `fg_game_error_no_store` sets `Cache-Control: no-store` for HTTP 400–599 responses on the eleven exact game hostnames. It applies to all paths on those hosts. The existing release Cache Rule separately prevents edge caching of errors under `/releases/`; response-header transforms control the headers sent to browsers after Cloudflare's cache decision. Successful immutable releases retain `public, max-age=31536000, immutable`; service workers retain `no-cache, max-age=0, must-revalidate`.
 
 To verify these settings, read the Smart Tiered Cache setting and request an absent object twice under each release URL. Both responses should be HTTP 404 with `Cache-Control: no-store` and `CF-Cache-Status: BYPASS`. Check successful HTML and release receipts still carry their immutable policy, and check both service-worker scripts still require revalidation. The rule covers 5xx as well; verification does not deliberately generate production server errors.
 
@@ -50,4 +54,4 @@ To roll back this cache change, set Smart Tiered Cache back to `off` and delete 
 
 The per-bucket CI credentials created for this rollout expire **2027-03-01 00:00 UTC**. Before expiry, create replacement Account R2 Object Read & Write tokens scoped to the individual bucket, update its GitHub production secrets, verify a new release and revoke the old token. Never print keys or commit them. The provisioning connector remains separate from CI.
 
-A negative S3 test verified that the 10block key can list its own bucket and receives HTTP 403 for the 2048 bucket. The five policies use separate exact bucket resources.
+A negative S3 test verified that the 10block key can list its own bucket and receives HTTP 403 for the 2048 bucket. Each of the six newer credentials also passed its own-bucket list test and received HTTP 403 for the 2048 bucket. All eleven policies use separate exact bucket resources.

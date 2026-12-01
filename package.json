@@ -8,7 +8,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "node --test tools/release.test.mjs",
+    "test": "node --test tools/*.test.mjs",
     "format:check": "prettier --check tools .github games infra *.json docs README.md"
   },
   "dependencies": {

@@ -1,5 +1,5 @@
 {
-  "observedAt": "2026-12-01T12:03:08.899832Z",
+  "observedAt": "2026-12-01T12:30:19.916459Z",
   "accountId": "3c2ef881b8eb96e99be1e3478a1b8678",
   "zoneId": "f1f86116e9721825ce9bf21df47e2629",
   "zone": "funnygames.dpdns.org",
@@ -93,6 +93,156 @@
         }
       ],
       "managedPublicAccess": false
+    },
+    {
+      "id": "rota",
+      "bucket": "fg-game-rota-prod",
+      "customDomains": [
+        {
+          "domain": "rota.funnygames.dpdns.org",
+          "status": {
+            "ssl": "active",
+            "ownership": "active"
+          },
+          "zoneId": "f1f86116e9721825ce9bf21df47e2629",
+          "zoneName": "funnygames.dpdns.org",
+          "minTLS": "1.2",
+          "enabled": true
+        }
+      ],
+      "managedPublicAccess": false,
+      "ciCredential": {
+        "tokenId": "e7d9c62853b869d3f08f77661f1a5c0b",
+        "expiresOn": "2027-03-01T00:00:00Z",
+        "environment": "production",
+        "repository": "michael-nguyen79/ROTA",
+        "branch": "master4"
+      }
+    },
+    {
+      "id": "supertux-classic",
+      "bucket": "fg-game-supertux-classic-prod",
+      "customDomains": [
+        {
+          "domain": "supertux-classic.funnygames.dpdns.org",
+          "status": {
+            "ssl": "active",
+            "ownership": "active"
+          },
+          "zoneId": "f1f86116e9721825ce9bf21df47e2629",
+          "zoneName": "funnygames.dpdns.org",
+          "minTLS": "1.2",
+          "enabled": true
+        }
+      ],
+      "managedPublicAccess": false,
+      "ciCredential": {
+        "tokenId": "30f7a2199881be8987d6d050d3c3ed7c",
+        "expiresOn": "2027-03-01T00:00:00Z",
+        "environment": "production",
+        "repository": "michael-nguyen79/SuperTux-Classic",
+        "branch": "main"
+      }
+    },
+    {
+      "id": "mah",
+      "bucket": "fg-game-mah-prod",
+      "customDomains": [
+        {
+          "domain": "mah.funnygames.dpdns.org",
+          "status": {
+            "ssl": "active",
+            "ownership": "active"
+          },
+          "zoneId": "f1f86116e9721825ce9bf21df47e2629",
+          "zoneName": "funnygames.dpdns.org",
+          "minTLS": "1.2",
+          "enabled": true
+        }
+      ],
+      "managedPublicAccess": false,
+      "ciCredential": {
+        "tokenId": "1fb3537709afa32c035f0cb8d1ac14af",
+        "expiresOn": "2027-03-01T00:00:00Z",
+        "environment": "production",
+        "repository": "michael-nguyen79/mah",
+        "branch": "main"
+      }
+    },
+    {
+      "id": "openhole",
+      "bucket": "fg-game-openhole-prod",
+      "customDomains": [
+        {
+          "domain": "openhole.funnygames.dpdns.org",
+          "status": {
+            "ssl": "active",
+            "ownership": "active"
+          },
+          "zoneId": "f1f86116e9721825ce9bf21df47e2629",
+          "zoneName": "funnygames.dpdns.org",
+          "minTLS": "1.2",
+          "enabled": true
+        }
+      ],
+      "managedPublicAccess": false,
+      "ciCredential": {
+        "tokenId": "6e30b8d75652cdb937c159712922d388",
+        "expiresOn": "2027-03-01T00:00:00Z",
+        "environment": "production",
+        "repository": "michael-nguyen79/openhole",
+        "branch": "main"
+      }
+    },
+    {
+      "id": "stitchfall",
+      "bucket": "fg-game-stitchfall-prod",
+      "customDomains": [
+        {
+          "domain": "stitchfall.funnygames.dpdns.org",
+          "status": {
+            "ssl": "active",
+            "ownership": "active"
+          },
+          "zoneId": "f1f86116e9721825ce9bf21df47e2629",
+          "zoneName": "funnygames.dpdns.org",
+          "minTLS": "1.2",
+          "enabled": true
+        }
+      ],
+      "managedPublicAccess": false,
+      "ciCredential": {
+        "tokenId": "6ca4c4b95c1413bd6d05cbbfe7f1acd3",
+        "expiresOn": "2027-03-01T00:00:00Z",
+        "environment": "production",
+        "repository": "michael-nguyen79/stitchfall",
+        "branch": "main"
+      }
+    },
+    {
+      "id": "tiny-crate",
+      "bucket": "fg-game-tiny-crate-prod",
+      "customDomains": [
+        {
+          "domain": "tiny-crate.funnygames.dpdns.org",
+          "status": {
+            "ssl": "active",
+            "ownership": "active"
+          },
+          "zoneId": "f1f86116e9721825ce9bf21df47e2629",
+          "zoneName": "funnygames.dpdns.org",
+          "minTLS": "1.2",
+          "enabled": true
+        }
+      ],
+      "managedPublicAccess": false,
+      "ciCredential": {
+        "tokenId": "f977ce00bd1d4b76e84b70dacc8a6119",
+        "expiresOn": "2027-03-01T00:00:00Z",
+        "environment": "production",
+        "repository": "michael-nguyen79/tiny_crate",
+        "branch": "master2"
+      }
     }
   ],
   "rulesets": [
@@ -100,13 +250,13 @@
       "id": "6baecf3010aa461289ec92b90101383d",
       "phase": "http_request_cache_settings",
       "name": "Funny Games immutable releases",
-      "version": "1"
+      "version": "2"
     },
     {
       "id": "aa104a2368854ef59a9d22c444b2577f",
       "phase": "http_response_headers_transform",
       "name": "Funny Games game headers",
-      "version": "2"
+      "version": "4"
     }
   ],
   "credentialExpiry": "2027-03-01T00:00:00Z",
@@ -146,11 +296,11 @@
       },
       "description": "Funny Games versioned artifacts; never cache errors",
       "enabled": true,
-      "expression": "(http.host in {\"2048.funnygames.dpdns.org\" \"10block.funnygames.dpdns.org\" \"ordinary-puzzles.funnygames.dpdns.org\" \"pocket-aces.funnygames.dpdns.org\" \"rush.funnygames.dpdns.org\"}) and starts_with(http.request.uri.path, \"/releases/\")",
+      "expression": "(http.host in {\"2048.funnygames.dpdns.org\" \"10block.funnygames.dpdns.org\" \"ordinary-puzzles.funnygames.dpdns.org\" \"pocket-aces.funnygames.dpdns.org\" \"rush.funnygames.dpdns.org\" \"rota.funnygames.dpdns.org\" \"supertux-classic.funnygames.dpdns.org\" \"mah.funnygames.dpdns.org\" \"openhole.funnygames.dpdns.org\" \"stitchfall.funnygames.dpdns.org\" \"tiny-crate.funnygames.dpdns.org\"}) and starts_with(http.request.uri.path, \"/releases/\")",
       "id": "2ee64f9627ba4d73863b972dd7015781",
-      "last_updated": "2026-12-01T05:59:47.722741Z",
+      "last_updated": "2026-12-01T12:20:14.314974Z",
       "ref": "fg_immutable_releases",
-      "version": "1"
+      "version": "2"
     },
     "errorResponseHeaders": {
       "action": "rewrite",
@@ -164,11 +314,11 @@
       },
       "description": "Never store game error responses in browser caches",
       "enabled": true,
-      "expression": "(http.host in {\"2048.funnygames.dpdns.org\" \"10block.funnygames.dpdns.org\" \"ordinary-puzzles.funnygames.dpdns.org\" \"pocket-aces.funnygames.dpdns.org\" \"rush.funnygames.dpdns.org\"}) and (http.response.code ge 400 and http.response.code le 599)",
+      "expression": "(http.host in {\"2048.funnygames.dpdns.org\" \"10block.funnygames.dpdns.org\" \"ordinary-puzzles.funnygames.dpdns.org\" \"pocket-aces.funnygames.dpdns.org\" \"rush.funnygames.dpdns.org\" \"rota.funnygames.dpdns.org\" \"supertux-classic.funnygames.dpdns.org\" \"mah.funnygames.dpdns.org\" \"openhole.funnygames.dpdns.org\" \"stitchfall.funnygames.dpdns.org\" \"tiny-crate.funnygames.dpdns.org\"}) and (http.response.code ge 400 and http.response.code le 599)",
       "id": "d095f2859d83436fb7567e76fc7f7a77",
-      "last_updated": "2026-12-01T12:01:12.867854Z",
+      "last_updated": "2026-12-01T12:20:22.281271Z",
       "ref": "fg_game_error_no_store",
-      "version": "1"
+      "version": "2"
     }
   }
 }

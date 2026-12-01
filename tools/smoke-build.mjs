@@ -1,64 +1,67 @@
+import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { chromium } from "playwright";
 import { readBundle } from "./release.mjs";
+import {
+  chromiumLaunchOptions,
+  gameViewport,
+  verifyGameInPortal,
+} from "./game-checks.mjs";
+
 const { manifest, root } = await readBundle(process.argv[2]);
+gameViewport(manifest.id); // Reject a newly registered game until its gameplay check exists.
 const map = new Map(
-  manifest.files.map((f) => [
-    manifest.basePath + f.path.split("/").map(encodeURIComponent).join("/"),
-    f,
+  manifest.files.map((file) => [
+    manifest.basePath + file.path.split("/").map(encodeURIComponent).join("/"),
+    file,
   ]),
 );
+const servingErrors = [];
 const server = createServer(async (req, res) => {
-  const file = map.get(new URL(req.url, "http://localhost").pathname);
-  if (!file) {
-    res.writeHead(404);
-    res.end("Not found");
-    return;
+  try {
+    const pathname = new URL(req.url, "http://localhost").pathname;
+    const file = map.get(pathname);
+    if (!file) {
+      servingErrors.push(`404 ${pathname}`);
+      res.writeHead(404);
+      res.end("Not found");
+      return;
+    }
+    res.writeHead(200, {
+      "content-type": file.contentType,
+      "cache-control": file.cacheControl,
+    });
+    res.end(await readFile(`${root}/files/${file.path}`));
+  } catch (error) {
+    servingErrors.push(error.message);
+    res.writeHead(500);
+    res.end("Read failed");
   }
-  res.writeHead(200, {
-    "content-type": file.contentType,
-    "cache-control": file.cacheControl,
-  });
-  res.end(await readFile(`${root}/files/${file.path}`));
 });
-await new Promise((r) => server.listen(0, "127.0.0.1", r));
+await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
 let browser;
 try {
-  browser = await chromium.launch();
-  const page = await browser.newPage({
-      viewport: { width: 1024, height: 768 },
-    }),
-    errors = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  page.on("response", (r) => {
-    if (r.status() >= 400 && new URL(r.url()).pathname !== "/favicon.ico")
-      errors.push(`${r.status()} ${r.url()}`);
+  browser = await chromium.launch(chromiumLaunchOptions());
+  await verifyGameInPortal(browser, {
+    id: manifest.id,
+    entrypoint: origin + manifest.basePath + "index.html",
+    failureScreenshot: path.resolve(
+      process.env.GAME_BROWSER_FAILURE_DIR || "test-results",
+      `${manifest.id}-local.png`,
+    ),
   });
-  await page.route("**/*", (route) => {
-    if (new URL(route.request().url()).origin !== origin) {
-      errors.push(`External request: ${route.request().url()}`);
-      return route.abort();
-    }
-    return route.continue();
-  });
-  await page.goto(origin + manifest.basePath + "index.html");
-  await page.waitForLoadState("networkidle");
-  const gate = page.getByRole("button", { name: /tap to play/i });
-  if (await gate.count()) await gate.click();
-  await page.waitForLoadState("networkidle");
-  if (manifest.id === "2048") {
-    for (const key of ["ArrowLeft", "ArrowDown", "ArrowRight", "ArrowUp"])
-      await page.keyboard.press(key);
-    if ((await page.locator(".tile").count()) < 2)
-      throw new Error("2048 did not start");
-  }
-  if (errors.length) throw new Error(errors.join("\n"));
+  assert.deepEqual(
+    servingErrors,
+    [],
+    "Exact-object server received missing asset requests",
+  );
   console.log(
-    `PASS ${manifest.id}: exact-object nested build, no failed assets or external requests`,
+    `PASS ${manifest.id}: exact-object nested startup/gameplay in portal frame, no failed assets or external requests`,
   );
 } finally {
   await browser?.close();
-  server.close();
+  await new Promise((resolve) => server.close(resolve));
 }

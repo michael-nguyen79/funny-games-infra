@@ -1,6 +1,6 @@
 # Funny Games CI/CD
 
-Shared release tooling for five independent game repositories. This repository contains CI/CD tooling only; it does not build, deploy or modify the game portal.
+Shared release tooling for eleven independent game repositories. This repository contains CI/CD tooling only; it does not build, deploy or modify the game portal.
 
 ```text
 checks → build once → package + nested browser smoke
@@ -24,11 +24,18 @@ Every game uses `fg-game-{id}-prod`, with a complete build under `/releases/{sha
 | Ordinary Puzzles | michael-nguyen79/ordinary-puzzles-app | master            |
 | Pocket Aces      | michael-nguyen79/pocket-aces          | main              |
 | Rush             | michael-nguyen79/rush                 | master            |
+| ROTA             | michael-nguyen79/ROTA                 | master4           |
+| SuperTux Classic | michael-nguyen79/SuperTux-Classic     | main              |
+| Tiny Crate       | michael-nguyen79/tiny_crate           | master2           |
+| OpenHole         | michael-nguyen79/openhole             | main              |
+| Stitchfall       | michael-nguyen79/stitchfall           | main              |
+| Mah              | michael-nguyen79/mah                  | main              |
 
 ## Local checks
 
 ```sh
 npm ci --ignore-scripts
+npx playwright install --with-deps chromium
 npm test
 npm run format:check
 ```
@@ -41,5 +48,7 @@ node tools/smoke-build.mjs .release/bundle
 ```
 
 Production uses the three separate jobs in `.github/workflows/publish-game.yml`. The upload and finalize jobs receive one-bucket S3 credentials through each game's `production` environment. The browser job receives no production credentials.
+
+Godot 3.6.2, 4.7 and 4.7.2 builds use the official engines pinned in `tools/godot-releases.json`. The installer verifies both downloaded archives and extracted files, installs only the required Web templates, and validates restored caches. Game adapters export without threads or native extensions and retain their original desktop/mobile profiles. Stitchfall keeps its existing chunk loader; binary chunks are served as raw `application/octet-stream` without `Content-Encoding`.
 
 After publication, use the entrypoint and digest in the ready receipt with your existing portal. Upload does not automatically change the portal or its catalog. See [operations](docs/runbook.md) and [infrastructure inventory](infra/inventory.json).

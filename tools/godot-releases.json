@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "releases": {
+    "3.6.2": {
+      "version": "3.6.2",
+      "source": "https://github.com/godotengine/godot-builds/releases/tag/3.6.2-stable",
+      "archives": [
+        {
+          "url": "https://github.com/godotengine/godot-builds/releases/download/3.6.2-stable/Godot_v3.6.2-stable_linux_headless.64.zip",
+          "sha256": "6590e8fe75695dfb1b70b45856116733aa484336b820c75082b7f7c645ca8259",
+          "files": [
+            {
+              "member": "Godot_v3.6.2-stable_linux_headless.64",
+              "path": "godot",
+              "sha256": "657119834a3719d91d114ce604e8769750dde4228c0ada33c94689285fcc8243"
+            }
+          ]
+        },
+        {
+          "url": "https://github.com/godotengine/godot-builds/releases/download/3.6.2-stable/Godot_v3.6.2-stable_export_templates.tpz",
+          "sha256": "41bdd00ac3141fc50f8eb261d4cf6f25c46dba6abb2401dfe49b39cba555898e",
+          "files": [
+            {
+              "member": "templates/webassembly_release.zip",
+              "path": "editor_data/templates/3.6.2.stable/webassembly_release.zip",
+              "sha256": "002c5b09f1d13c06e4e7b9fd33c4532920b549dd03c0538f7b8145b62ef31761"
+            },
+            {
+              "member": "templates/webassembly_debug.zip",
+              "path": "editor_data/templates/3.6.2.stable/webassembly_debug.zip",
+              "sha256": "8704dd3c061e597aa4f9225a6f83795de566c95ab45464abe73bd2bbc970e4c9"
+            }
+          ]
+        }
+      ]
+    },
+    "4.7": {
+      "version": "4.7",
+      "source": "https://github.com/godotengine/godot-builds/releases/tag/4.7-stable",
+      "archives": [
+        {
+          "url": "https://github.com/godotengine/godot-builds/releases/download/4.7-stable/Godot_v4.7-stable_linux.x86_64.zip",
+          "sha256": "0b1a6c54c2c619c12e169fe9241edda4b81080b519451cec2984bf0d2c6cb73c",
+          "files": [
+            {
+              "member": "Godot_v4.7-stable_linux.x86_64",
+              "path": "godot",
+              "sha256": "f85bbc6b15e22416c7d797cd60b63286dd67b9cb13498847056c18520ae55a75"
+            }
+          ]
+        }
+      ]
+    },
+    "4.7.2": {
+      "version": "4.7.2",
+      "source": "https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable",
+      "archives": [
+        {
+          "url": "https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip",
+          "sha256": "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4",
+          "files": [
+            {
+              "member": "Godot_v4.7.2-stable_linux.x86_64",
+              "path": "godot",
+              "sha256": "8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e"
+            }
+          ]
+        },
+        {
+          "url": "https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz",
+          "sha256": "f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011",
+          "files": [
+            {
+              "member": "templates/web_nothreads_release.zip",
+              "path": "editor_data/export_templates/4.7.2.stable/web_nothreads_release.zip",
+              "sha256": "d3ee2f08cef0cf3cf6678a6355a92a8db48ccdd35cbd2e8bfd5f0e8a0b4032a0"
+            },
+            {
+              "member": "templates/web_nothreads_debug.zip",
+              "path": "editor_data/export_templates/4.7.2.stable/web_nothreads_debug.zip",
+              "sha256": "08962aefef811b603541d7951ac67ef00413aad2d978855183c28adee98f626a"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

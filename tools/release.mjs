@@ -35,6 +35,8 @@ const types = {
   ".json": "application/json",
   ".webmanifest": "application/manifest+json",
   ".wasm": "application/wasm",
+  ".pck": "application/octet-stream",
+  ".xml": "application/xml",
   ".webp": "image/webp",
   ".png": "image/png",
   ".jpg": "image/jpeg",
@@ -96,7 +98,14 @@ function validateAssetPath(id, p) {
 }
 function fileMetadata(id, filename) {
   validateAssetPath(id, filename);
-  const contentType = types[path.extname(filename).toLowerCase()];
+  const extension = path.extname(filename).toLowerCase();
+  const contentType =
+    id === "stitchfall" &&
+    /^index\.(?:wasm|pck)(?:\.gz)?\.part[0-9]+$/.test(filename)
+      ? "application/octet-stream"
+      : extension === ".pck" && !games.get(id)?.engine?.startsWith("godot")
+        ? undefined
+        : types[extension];
   if (!contentType) throw new Error(`Unsupported public asset: ${filename}`);
   const cacheControl = /(^|\/)(sw|service-worker)\.js$/i.test(filename)
     ? revalidate

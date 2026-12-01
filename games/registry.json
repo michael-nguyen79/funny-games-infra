@@ -20,6 +20,47 @@
       "repository": "michael-nguyen79/pocket-aces",
       "branch": "main"
     },
-    { "id": "rush", "repository": "michael-nguyen79/rush", "branch": "master" }
+    { "id": "rush", "repository": "michael-nguyen79/rush", "branch": "master" },
+    {
+      "id": "rota",
+      "repository": "michael-nguyen79/ROTA",
+      "branch": "master4",
+      "engine": "godot3",
+      "godotVersion": "3.6.2"
+    },
+    {
+      "id": "supertux-classic",
+      "repository": "michael-nguyen79/SuperTux-Classic",
+      "branch": "main",
+      "engine": "godot3",
+      "godotVersion": "3.6.2"
+    },
+    {
+      "id": "tiny-crate",
+      "repository": "michael-nguyen79/tiny_crate",
+      "branch": "master2",
+      "engine": "godot3",
+      "godotVersion": "3.6.2"
+    },
+    {
+      "id": "openhole",
+      "repository": "michael-nguyen79/openhole",
+      "branch": "main",
+      "engine": "godot4",
+      "godotVersion": "4.7.2"
+    },
+    {
+      "id": "stitchfall",
+      "repository": "michael-nguyen79/stitchfall",
+      "branch": "main",
+      "engine": "godot4",
+      "godotVersion": "4.7"
+    },
+    {
+      "id": "mah",
+      "repository": "michael-nguyen79/mah",
+      "branch": "main",
+      "engine": "angular"
+    }
   ]
 }
