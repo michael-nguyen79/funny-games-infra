@@ -1,5 +1,5 @@
 {
-  "observedAt": "2026-12-01T06:27:08.017Z",
+  "observedAt": "2026-12-01T12:03:08.899832Z",
   "accountId": "3c2ef881b8eb96e99be1e3478a1b8678",
   "zoneId": "f1f86116e9721825ce9bf21df47e2629",
   "zone": "funnygames.dpdns.org",
@@ -106,8 +106,69 @@
       "id": "aa104a2368854ef59a9d22c444b2577f",
       "phase": "http_response_headers_transform",
       "name": "Funny Games game headers",
-      "version": "1"
+      "version": "2"
     }
   ],
-  "credentialExpiry": "2027-03-01T00:00:00Z"
+  "credentialExpiry": "2027-03-01T00:00:00Z",
+  "cachePolicy": {
+    "smartTieredCache": {
+      "editable": true,
+      "id": "tiered_cache_smart_topology_enable",
+      "modified_on": "2026-12-01T12:00:27.201928Z",
+      "value": "on"
+    },
+    "immutableReleases": {
+      "action": "set_cache_settings",
+      "action_parameters": {
+        "browser_ttl": {
+          "mode": "respect_origin"
+        },
+        "cache": true,
+        "edge_ttl": {
+          "mode": "respect_origin",
+          "status_code_ttl": [
+            {
+              "status_code_range": {
+                "from": 400,
+                "to": 499
+              },
+              "value": -1
+            },
+            {
+              "status_code_range": {
+                "from": 500,
+                "to": 599
+              },
+              "value": -1
+            }
+          ]
+        }
+      },
+      "description": "Funny Games versioned artifacts; never cache errors",
+      "enabled": true,
+      "expression": "(http.host in {\"2048.funnygames.dpdns.org\" \"10block.funnygames.dpdns.org\" \"ordinary-puzzles.funnygames.dpdns.org\" \"pocket-aces.funnygames.dpdns.org\" \"rush.funnygames.dpdns.org\"}) and starts_with(http.request.uri.path, \"/releases/\")",
+      "id": "2ee64f9627ba4d73863b972dd7015781",
+      "last_updated": "2026-12-01T05:59:47.722741Z",
+      "ref": "fg_immutable_releases",
+      "version": "1"
+    },
+    "errorResponseHeaders": {
+      "action": "rewrite",
+      "action_parameters": {
+        "headers": {
+          "cache-control": {
+            "operation": "set",
+            "value": "no-store"
+          }
+        }
+      },
+      "description": "Never store game error responses in browser caches",
+      "enabled": true,
+      "expression": "(http.host in {\"2048.funnygames.dpdns.org\" \"10block.funnygames.dpdns.org\" \"ordinary-puzzles.funnygames.dpdns.org\" \"pocket-aces.funnygames.dpdns.org\" \"rush.funnygames.dpdns.org\"}) and (http.response.code ge 400 and http.response.code le 599)",
+      "id": "d095f2859d83436fb7567e76fc7f7a77",
+      "last_updated": "2026-12-01T12:01:12.867854Z",
+      "ref": "fg_game_error_no_store",
+      "version": "1"
+    }
+  }
 }

@@ -38,6 +38,14 @@ Bucket names are `fg-game-{id}-prod`; custom domains are `{id}.funnygames.dpdns.
 
 The release Cache Rule respects object metadata and disables edge caching for 4xx/5xx. The game-header rule permits framing by `https://funnygames.dpdns.org`, sets nosniff and a strict referrer policy. CORS is not needed for iframe navigation and same-origin game assets. No COOP/COEP is enabled.
 
+Smart Tiered Cache is enabled for the zone through `cache/tiered_cache_smart_topology_enable`. It consolidates edge cache misses through an upper tier near R2. The observed configuration is recorded in `infra/inventory.json`.
+
+The response-header rule `fg_game_error_no_store` sets `Cache-Control: no-store` for HTTP 400–599 responses on the five exact game hostnames. It applies to all paths on those hosts. The existing release Cache Rule separately prevents edge caching of errors under `/releases/`; response-header transforms control the headers sent to browsers after Cloudflare's cache decision. Successful immutable releases retain `public, max-age=31536000, immutable`; service workers retain `no-cache, max-age=0, must-revalidate`.
+
+To verify these settings, read the Smart Tiered Cache setting and request an absent object twice under each release URL. Both responses should be HTTP 404 with `Cache-Control: no-store` and `CF-Cache-Status: BYPASS`. Check successful HTML and release receipts still carry their immutable policy, and check both service-worker scripts still require revalidation. The rule covers 5xx as well; verification does not deliberately generate production server errors.
+
+To roll back this cache change, set Smart Tiered Cache back to `off` and delete only the `fg_game_error_no_store` response-header rule using its ID in the inventory. Preserve the existing immutable-release cache rule and game security headers.
+
 ## Credential rotation
 
 The per-bucket CI credentials created for this rollout expire **2027-03-01 00:00 UTC**. Before expiry, create replacement Account R2 Object Read & Write tokens scoped to the individual bucket, update its GitHub production secrets, verify a new release and revoke the old token. Never print keys or commit them. The provisioning connector remains separate from CI.
