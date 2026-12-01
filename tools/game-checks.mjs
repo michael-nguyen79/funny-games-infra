@@ -2,6 +2,11 @@ import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
+import { checkBabylon } from "./game-checks-babylon.mjs";
+import { checkJunction, checkRookie } from "./game-checks-typescript.mjs";
+import { checkSpppd } from "./game-checks-love.mjs";
+import { checkDriveMad } from "./game-checks-drive.mjs";
+
 const checks = Object.freeze({
   2048: check2048,
   "10block": check10block,
@@ -14,6 +19,11 @@ const checks = Object.freeze({
   openhole: checkOpenhole,
   stitchfall: checkStitchfall,
   mah: checkMah,
+  "babylonjs-boomer-shooter": checkBabylon,
+  "drive-mad": checkDriveMad,
+  junction: checkJunction,
+  rookie: checkRookie,
+  spppd: checkSpppd,
 });
 export const GAME_IDS = Object.freeze(Object.keys(checks));
 function profile(id) {
@@ -48,7 +58,7 @@ function escapeAttribute(value) {
 }
 export function portalDocument(id, entrypoint) {
   profile(id);
-  return `<!doctype html><html lang="en"><title>Release verification</title><link rel="icon" href="data:,"><style>html,body,iframe{margin:0;width:100%;height:100%;border:0;overflow:hidden}iframe{display:block}</style><iframe title="${id}" sandbox="allow-scripts allow-same-origin${id === "10block" ? " allow-popups" : ""}" allow="fullscreen; autoplay; gamepad" src="${escapeAttribute(entrypoint)}"></iframe></html>`;
+  return `<!doctype html><html lang="en"><title>Release verification</title><link rel="icon" href="data:,"><style>html,body,iframe{margin:0;width:100%;height:100%;border:0;overflow:hidden}iframe{display:block}</style><iframe title="${id}" sandbox="allow-scripts allow-same-origin${id === "10block" ? " allow-popups" : ""}${id === "babylonjs-boomer-shooter" ? " allow-pointer-lock" : ""}" allow="fullscreen; autoplay; gamepad" src="${escapeAttribute(entrypoint)}"></iframe></html>`;
 }
 
 // Shared by exact-object local serving and the real public CDN check. Only the

@@ -86,6 +86,10 @@ test("portal sandbox matches the real portal and fills its viewport", () => {
     /allow-popups|Cross-Origin-Embedder-Policy|Cross-Origin-Opener-Policy/,
   );
   assert.match(normal, /height:100%/);
+  assert.match(
+    portalDocument("babylonjs-boomer-shooter", `${origin}/blank`),
+    /sandbox="allow-scripts allow-same-origin allow-pointer-lock"/,
+  );
 });
 
 test("a real iframe receives input and restarts the 2048 fixture", async () => {
