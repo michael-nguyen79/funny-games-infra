@@ -1,0 +1,126 @@
+name: Publish an immutable game release
+on:
+  workflow_call:
+    inputs:
+      game-id:
+        required: true
+        type: string
+      release-id:
+        required: true
+        type: string
+      artifact-name:
+        required: true
+        type: string
+      tooling-ref:
+        required: true
+        type: string
+    secrets:
+      AWS_ACCESS_KEY_ID:
+        required: true
+      AWS_SECRET_ACCESS_KEY:
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: r2-publish-${{ inputs.game-id }}
+  cancel-in-progress: false
+env:
+  GAME_EXPECTED_ID: ${{ inputs.game-id }}
+  GAME_EXPECTED_RELEASE_ID: ${{ inputs.release-id }}
+  GAME_EXPECTED_REVISION: ${{ github.sha }}
+  GAME_EXPECTED_REPOSITORY: ${{ github.repository }}
+jobs:
+  upload:
+    if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    steps:
+      - name: Require a pinned tooling commit
+        run: '[[ "$TOOLING_REF" =~ ^[a-f0-9]{40}$ ]]'
+        env:
+          TOOLING_REF: ${{ inputs.tooling-ref }}
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: michael-nguyen79/funny-games-infra
+          ref: ${{ inputs.tooling-ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --omit=dev --ignore-scripts
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: .release/bundle
+      - name: Upload assets without a ready receipt
+        run: node tools/release.mjs upload .release/bundle
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+  verify:
+    needs: upload
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      report-artifact: ${{ steps.identity.outputs.artifact }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: michael-nguyen79/funny-games-infra
+          ref: ${{ inputs.tooling-ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: .release/bundle
+      - name: Exercise the public game without production credentials
+        run: node tools/live-check.mjs .release/bundle verification.json
+      - id: identity
+        run: echo "artifact=verification-$RELEASE_ID-$PUBLISH_ATTEMPT" >> "$GITHUB_OUTPUT"
+        env:
+          RELEASE_ID: ${{ inputs.release-id }}
+          PUBLISH_ATTEMPT: ${{ github.run_attempt }}
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: ${{ steps.identity.outputs.artifact }}
+          path: verification.json
+          if-no-files-found: error
+  finalize:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: michael-nguyen79/funny-games-infra
+          ref: ${{ inputs.tooling-ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --omit=dev --ignore-scripts
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: .release/bundle
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+        with:
+          name: ${{ needs.verify.outputs.report-artifact }}
+          path: .release/verification
+      - name: Recheck bytes and create ready receipt last
+        run: node tools/release.mjs finalize .release/bundle .release/verification/verification.json
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}

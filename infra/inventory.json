@@ -1,0 +1,113 @@
+{
+  "observedAt": "2026-12-01T06:27:08.017Z",
+  "accountId": "3c2ef881b8eb96e99be1e3478a1b8678",
+  "zoneId": "f1f86116e9721825ce9bf21df47e2629",
+  "zone": "funnygames.dpdns.org",
+  "games": [
+    {
+      "id": "2048",
+      "bucket": "fg-game-2048-prod",
+      "customDomains": [
+        {
+          "domain": "2048.funnygames.dpdns.org",
+          "status": {
+            "ssl": "active",
+            "ownership": "active"
+          },
+          "zoneId": "f1f86116e9721825ce9bf21df47e2629",
+          "zoneName": "funnygames.dpdns.org",
+          "minTLS": "1.2",
+          "enabled": true
+        }
+      ],
+      "managedPublicAccess": false
+    },
+    {
+      "id": "10block",
+      "bucket": "fg-game-10block-prod",
+      "customDomains": [
+        {
+          "domain": "10block.funnygames.dpdns.org",
+          "status": {
+            "ssl": "active",
+            "ownership": "active"
+          },
+          "zoneId": "f1f86116e9721825ce9bf21df47e2629",
+          "zoneName": "funnygames.dpdns.org",
+          "minTLS": "1.2",
+          "enabled": true
+        }
+      ],
+      "managedPublicAccess": false
+    },
+    {
+      "id": "ordinary-puzzles",
+      "bucket": "fg-game-ordinary-puzzles-prod",
+      "customDomains": [
+        {
+          "domain": "ordinary-puzzles.funnygames.dpdns.org",
+          "status": {
+            "ssl": "active",
+            "ownership": "active"
+          },
+          "zoneId": "f1f86116e9721825ce9bf21df47e2629",
+          "zoneName": "funnygames.dpdns.org",
+          "minTLS": "1.2",
+          "enabled": true
+        }
+      ],
+      "managedPublicAccess": false
+    },
+    {
+      "id": "pocket-aces",
+      "bucket": "fg-game-pocket-aces-prod",
+      "customDomains": [
+        {
+          "domain": "pocket-aces.funnygames.dpdns.org",
+          "status": {
+            "ssl": "active",
+            "ownership": "active"
+          },
+          "zoneId": "f1f86116e9721825ce9bf21df47e2629",
+          "zoneName": "funnygames.dpdns.org",
+          "minTLS": "1.2",
+          "enabled": true
+        }
+      ],
+      "managedPublicAccess": false
+    },
+    {
+      "id": "rush",
+      "bucket": "fg-game-rush-prod",
+      "customDomains": [
+        {
+          "domain": "rush.funnygames.dpdns.org",
+          "status": {
+            "ssl": "active",
+            "ownership": "active"
+          },
+          "zoneId": "f1f86116e9721825ce9bf21df47e2629",
+          "zoneName": "funnygames.dpdns.org",
+          "minTLS": "1.2",
+          "enabled": true
+        }
+      ],
+      "managedPublicAccess": false
+    }
+  ],
+  "rulesets": [
+    {
+      "id": "6baecf3010aa461289ec92b90101383d",
+      "phase": "http_request_cache_settings",
+      "name": "Funny Games immutable releases",
+      "version": "1"
+    },
+    {
+      "id": "aa104a2368854ef59a9d22c444b2577f",
+      "phase": "http_response_headers_transform",
+      "name": "Funny Games game headers",
+      "version": "1"
+    }
+  ],
+  "credentialExpiry": "2027-03-01T00:00:00Z"
+}
