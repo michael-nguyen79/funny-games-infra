@@ -682,6 +682,58 @@ test("publishes an earlier build attempt only when it belongs to the current CI 
   });
   assert.equal(receipt.provenance.buildAttempt, "1");
 });
+test("upload retries transient HTTP 500 during public integrity verification", async () => {
+  const f = await fixture();
+  const manifest = await packageRelease({
+    ...f,
+    game,
+    releaseId,
+    sourceRevision: revision,
+  });
+  const store = publicStore();
+  let failedOnce = false;
+  const uploaded = await uploadRelease({
+    bundleDir: f.outputDir,
+    client: store.client,
+    retryDelayMs: 1,
+    fetchImpl: async (url, init) => {
+      if (!failedOnce && url.endsWith("/js/game.js")) {
+        failedOnce = true;
+        return new Response("temporary error", { status: 500 });
+      }
+      return store.fetchImpl(url, init);
+    },
+  });
+  assert.equal(failedOnce, true);
+  assert.deepEqual(uploaded, manifest);
+});
+test("upload fails closed when HTTP 500 persists during public integrity verification", async () => {
+  const f = await fixture();
+  await packageRelease({
+    ...f,
+    game,
+    releaseId,
+    sourceRevision: revision,
+  });
+  const store = publicStore();
+  let gameJsAttempts = 0;
+  await assert.rejects(
+    uploadRelease({
+      bundleDir: f.outputDir,
+      client: store.client,
+      retryDelayMs: 1,
+      fetchImpl: async (url, init) => {
+        if (url.endsWith("/js/game.js")) {
+          gameJsAttempts++;
+          return new Response("persistent error", { status: 500 });
+        }
+        return store.fetchImpl(url, init);
+      },
+    }),
+    /Public integrity HTTP 500: js\/game\.js/,
+  );
+  assert.equal(gameJsAttempts, 4);
+});
 test("the CLI rejects the former single-step publish command", () => {
   const { status, stderr } = spawnSync(
     process.execPath,

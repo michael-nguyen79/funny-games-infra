@@ -653,17 +653,19 @@ async function checkSuperTux(args) {
 async function checkOpenhole(args) {
   await engineReady(args);
   await args.page.waitForTimeout(2000);
-  await press(args.page, "Enter", 700); // Close the first-launch Help sheet.
+  await tap(args.page, "Enter", 150, 900); // Close the first-launch Help sheet.
   await args.page.mouse.click(360, 523); // Classic, in the fixed portrait viewport.
-  await args.page.waitForTimeout(4000);
+  await args.page.waitForTimeout(5500);
   const before = await renderedCanvas(args);
   await changedCanvas(args, before, async () => {
     await args.page.keyboard.down("ArrowRight");
-    await args.page.waitForTimeout(900);
-    await args.page.keyboard.up("ArrowRight");
-    await press(args.page, "Shift", 500);
+    try {
+      await args.page.waitForTimeout(900);
+    } finally {
+      await args.page.keyboard.up("ArrowRight").catch(() => {});
+    }
+    await tap(args.page, "Shift", 180, 500);
   });
-  await press(args.page, "Escape", 500);
   const game = await args.child();
   let save;
   for (let i = 0; i < 30; i++) {
@@ -672,8 +674,24 @@ async function checkOpenhole(args) {
       "/userfs/godot/app_userdata/OpenHole/save.cfg",
     );
     if (save?.includes("shift_hint_done=true")) break;
-    await args.page.waitForTimeout(200);
+    if (i === 5 || i === 12) {
+      await args.frame.locator("#canvas").focus();
+      await tap(args.page, "Shift", 180, 500);
+    } else if (i === 18) {
+      await args.page.mouse.click(360, 523);
+      await args.page.waitForTimeout(4000);
+      await args.page.keyboard.down("ArrowRight");
+      try {
+        await args.page.waitForTimeout(700);
+      } finally {
+        await args.page.keyboard.up("ArrowRight").catch(() => {});
+      }
+      await tap(args.page, "Shift", 180, 500);
+    } else {
+      await args.page.waitForTimeout(200);
+    }
   }
+  await tap(args.page, "Escape", 120, 400);
   assert.match(
     save ?? "",
     /shift_hint_done=true/,

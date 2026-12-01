@@ -369,37 +369,68 @@ function cacheDirectives(header) {
     .sort()
     .join(",");
 }
-async function verifyPublicFiles(manifest, fetchImpl) {
-  const base = new URL(".", manifest.entrypoint);
-  await transferFiles(manifest.files, async (f) => {
-    const url = new URL(
-      f.path.split("/").map(encodeURIComponent).join("/"),
-      base,
-    );
-    const response = await fetchImpl(url.href, {
-      redirect: "error",
-      signal: AbortSignal.timeout(30000),
-    });
-    if (response.status !== 200)
-      throw new Error(`Public integrity HTTP ${response.status}: ${f.path}`);
-    const contentType = response.headers
-      .get("content-type")
-      ?.split(";")[0]
-      .trim()
-      .toLowerCase();
-    if (contentType !== f.contentType.split(";")[0])
-      throw new Error(`Public MIME mismatch: ${f.path}`);
-    if (
-      cacheDirectives(response.headers.get("cache-control")) !==
-      cacheDirectives(f.cacheControl)
-    )
-      throw new Error(`Public cache metadata mismatch: ${f.path}`);
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    if (bytes.length !== f.size || sha256(bytes) !== f.sha256)
-      throw new Error(`Public integrity mismatch: ${f.path}`);
-  });
+async function verifyPublicFile(base, f, fetchImpl, retryDelayMs) {
+  const url = new URL(
+    f.path.split("/").map(encodeURIComponent).join("/"),
+    base,
+  );
+  const maxAttempts = 4;
+  let response;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      response = await fetchImpl(url.href, {
+        redirect: "error",
+        signal: AbortSignal.timeout(30000),
+      });
+      if (
+        response.status >= 500 &&
+        response.status < 600 &&
+        attempt + 1 < maxAttempts
+      ) {
+        await response.body?.cancel?.().catch(() => {});
+        await new Promise((resolve) =>
+          setTimeout(resolve, retryDelayMs * 2 ** attempt),
+        );
+        continue;
+      }
+      break;
+    } catch (error) {
+      if (attempt + 1 >= maxAttempts) throw error;
+      await new Promise((resolve) =>
+        setTimeout(resolve, retryDelayMs * 2 ** attempt),
+      );
+    }
+  }
+  if (response.status !== 200)
+    throw new Error(`Public integrity HTTP ${response.status}: ${f.path}`);
+  const contentType = response.headers
+    .get("content-type")
+    ?.split(";")[0]
+    .trim()
+    .toLowerCase();
+  if (contentType !== f.contentType.split(";")[0])
+    throw new Error(`Public MIME mismatch: ${f.path}`);
+  if (
+    cacheDirectives(response.headers.get("cache-control")) !==
+    cacheDirectives(f.cacheControl)
+  )
+    throw new Error(`Public cache metadata mismatch: ${f.path}`);
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (bytes.length !== f.size || sha256(bytes) !== f.sha256)
+    throw new Error(`Public integrity mismatch: ${f.path}`);
 }
-export async function uploadRelease({ bundleDir, client, fetchImpl = fetch }) {
+async function verifyPublicFiles(manifest, fetchImpl, retryDelayMs = 500) {
+  const base = new URL(".", manifest.entrypoint);
+  await transferFiles(manifest.files, (f) =>
+    verifyPublicFile(base, f, fetchImpl, retryDelayMs),
+  );
+}
+export async function uploadRelease({
+  bundleDir,
+  client,
+  fetchImpl = fetch,
+  retryDelayMs = 500,
+}) {
   const { manifest, root } = await readBundle(bundleDir);
   validateExpectedIdentity(manifest);
   const { bucket, basePath, files } = manifest;
@@ -422,7 +453,7 @@ export async function uploadRelease({ bundleDir, client, fetchImpl = fetch }) {
     upload,
   );
   await transferFiles(files.filter(isHtml), upload);
-  await verifyPublicFiles(manifest, fetchImpl);
+  await verifyPublicFiles(manifest, fetchImpl, retryDelayMs);
   return manifest;
 }
 export async function finalizeRelease({
@@ -430,6 +461,7 @@ export async function finalizeRelease({
   client,
   verification,
   fetchImpl = fetch,
+  retryDelayMs = 500,
 }) {
   const { manifest } = await readBundle(bundleDir);
   validateExpectedIdentity(manifest);
@@ -437,7 +469,7 @@ export async function finalizeRelease({
     verification,
     manifest,
   );
-  await verifyPublicFiles(manifest, fetchImpl);
+  await verifyPublicFiles(manifest, fetchImpl, retryDelayMs);
   const receipt = {
     ...manifest,
     status: "ready",
