@@ -374,8 +374,9 @@ async function verifyPublicFile(base, f, fetchImpl, retryDelayMs) {
     f.path.split("/").map(encodeURIComponent).join("/"),
     base,
   );
-  const maxAttempts = 4;
+  const maxAttempts = 5;
   let response;
+  let bytes;
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     try {
       response = await fetchImpl(url.href, {
@@ -383,8 +384,8 @@ async function verifyPublicFile(base, f, fetchImpl, retryDelayMs) {
         signal: AbortSignal.timeout(30000),
       });
       if (
-        response.status >= 500 &&
-        response.status < 600 &&
+        ((response.status >= 500 && response.status < 600) ||
+          response.status === 429) &&
         attempt + 1 < maxAttempts
       ) {
         await response.body?.cancel?.().catch(() => {});
@@ -393,9 +394,19 @@ async function verifyPublicFile(base, f, fetchImpl, retryDelayMs) {
         );
         continue;
       }
+      if (response.status !== 200) {
+        await response.body?.cancel?.().catch(() => {});
+        break;
+      }
+      bytes = new Uint8Array(await response.arrayBuffer());
       break;
     } catch (error) {
-      if (attempt + 1 >= maxAttempts) throw error;
+      if (attempt + 1 >= maxAttempts) {
+        throw new Error(
+          `Public integrity fetch failed (${error.message}): ${f.path}`,
+          { cause: error },
+        );
+      }
       await new Promise((resolve) =>
         setTimeout(resolve, retryDelayMs * 2 ** attempt),
       );
@@ -415,11 +426,10 @@ async function verifyPublicFile(base, f, fetchImpl, retryDelayMs) {
     cacheDirectives(f.cacheControl)
   )
     throw new Error(`Public cache metadata mismatch: ${f.path}`);
-  const bytes = new Uint8Array(await response.arrayBuffer());
   if (bytes.length !== f.size || sha256(bytes) !== f.sha256)
     throw new Error(`Public integrity mismatch: ${f.path}`);
 }
-async function verifyPublicFiles(manifest, fetchImpl, retryDelayMs = 500) {
+async function verifyPublicFiles(manifest, fetchImpl, retryDelayMs = 1000) {
   const base = new URL(".", manifest.entrypoint);
   await transferFiles(manifest.files, (f) =>
     verifyPublicFile(base, f, fetchImpl, retryDelayMs),
@@ -429,7 +439,7 @@ export async function uploadRelease({
   bundleDir,
   client,
   fetchImpl = fetch,
-  retryDelayMs = 500,
+  retryDelayMs = 1000,
 }) {
   const { manifest, root } = await readBundle(bundleDir);
   validateExpectedIdentity(manifest);
@@ -461,7 +471,7 @@ export async function finalizeRelease({
   client,
   verification,
   fetchImpl = fetch,
-  retryDelayMs = 500,
+  retryDelayMs = 1000,
 }) {
   const { manifest } = await readBundle(bundleDir);
   validateExpectedIdentity(manifest);

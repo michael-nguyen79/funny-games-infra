@@ -732,7 +732,73 @@ test("upload fails closed when HTTP 500 persists during public integrity verific
     }),
     /Public integrity HTTP 500: js\/game\.js/,
   );
-  assert.equal(gameJsAttempts, 4);
+  assert.equal(gameJsAttempts, 5);
+});
+test("upload retries transient body timeout during public integrity verification", async () => {
+  const f = await fixture();
+  const manifest = await packageRelease({
+    ...f,
+    game,
+    releaseId,
+    sourceRevision: revision,
+  });
+  const store = publicStore();
+  let gameJsAttempts = 0;
+  const uploaded = await uploadRelease({
+    bundleDir: f.outputDir,
+    client: store.client,
+    retryDelayMs: 1,
+    fetchImpl: async (url, init) => {
+      if (url.endsWith("/js/game.js") && gameJsAttempts++ === 0) {
+        return {
+          status: 200,
+          headers: new Headers({
+            "content-type": "application/javascript",
+            "cache-control": "public, max-age=31536000, immutable",
+          }),
+          arrayBuffer: async () => {
+            throw new DOMException(
+              "The operation was aborted due to timeout",
+              "TimeoutError",
+            );
+          },
+        };
+      }
+      return store.fetchImpl(url, init);
+    },
+  });
+  assert.equal(gameJsAttempts, 2);
+  assert.deepEqual(uploaded, manifest);
+});
+test("upload reports file path when fetch timeout persists during public integrity verification", async () => {
+  const f = await fixture();
+  await packageRelease({
+    ...f,
+    game,
+    releaseId,
+    sourceRevision: revision,
+  });
+  const store = publicStore();
+  let gameJsAttempts = 0;
+  await assert.rejects(
+    uploadRelease({
+      bundleDir: f.outputDir,
+      client: store.client,
+      retryDelayMs: 1,
+      fetchImpl: async (url, init) => {
+        if (url.endsWith("/js/game.js")) {
+          gameJsAttempts++;
+          throw new DOMException(
+            "The operation was aborted due to timeout",
+            "TimeoutError",
+          );
+        }
+        return store.fetchImpl(url, init);
+      },
+    }),
+    /Public integrity fetch failed \(.*timeout.*\): js\/game\.js/i,
+  );
+  assert.equal(gameJsAttempts, 5);
 });
 test("the CLI rejects the former single-step publish command", () => {
   const { status, stderr } = spawnSync(
