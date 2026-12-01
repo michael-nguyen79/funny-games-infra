@@ -13,6 +13,8 @@ Repository variable: `CLOUDFLARE_ACCOUNT_ID`.
 
 Each credential has Object Read & Write access to exactly one production R2 bucket. Production environments allow only the exact default branch, not arbitrary branches or tags. No provisioning token, Workers token, DNS permission or account admin key is needed by game CI.
 
+The Linux runner is pinned to Ubuntu 24.04 to remain compatible with locked Playwright versions; it does not follow ubuntu-latest image rollovers.
+
 ## Build and release
 
 1. PR/push checks source using the existing package manager and lockfile.
