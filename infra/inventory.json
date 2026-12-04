@@ -1,5 +1,5 @@
 {
-  "observedAt": "2026-12-04T11:28:54.950Z",
+  "observedAt": "2026-12-04T16:13:35.212512+00:00",
   "accountId": "3c2ef881b8eb96e99be1e3478a1b8678",
   "zoneId": "f1f86116e9721825ce9bf21df47e2629",
   "zone": "funnygames.dpdns.org",
@@ -542,6 +542,12 @@
       "phase": "http_response_headers_transform",
       "name": "Funny Games game headers",
       "version": "8"
+    },
+    {
+      "id": "46817ae1b32b48db91119db9e4f1fe3a",
+      "phase": "http_config_settings",
+      "name": "Funny Games release byte preservation",
+      "version": "1"
     }
   ],
   "credentialExpiry": "2027-03-01T00:00:00Z",
@@ -605,5 +611,22 @@
       "ref": "fg_game_error_no_store",
       "version": "4"
     }
+  },
+  "htmlIntegrityPolicy": {
+    "configurationRule": {
+      "action": "set_config",
+      "action_parameters": {
+        "email_obfuscation": false
+      },
+      "description": "Preserve immutable game HTML bytes for release integrity verification",
+      "enabled": true,
+      "expression": "(http.host in {\"2048.funnygames.dpdns.org\" \"10block.funnygames.dpdns.org\" \"ordinary-puzzles.funnygames.dpdns.org\" \"pocket-aces.funnygames.dpdns.org\" \"rush.funnygames.dpdns.org\" \"rota.funnygames.dpdns.org\" \"supertux-classic.funnygames.dpdns.org\" \"mah.funnygames.dpdns.org\" \"openhole.funnygames.dpdns.org\" \"stitchfall.funnygames.dpdns.org\" \"tiny-crate.funnygames.dpdns.org\" \"babylonjs-boomer-shooter.funnygames.dpdns.org\" \"drive-mad.funnygames.dpdns.org\" \"junction.funnygames.dpdns.org\" \"rookie.funnygames.dpdns.org\" \"spppd.funnygames.dpdns.org\" \"shifting-sands.funnygames.dpdns.org\" \"vue-tetris.funnygames.dpdns.org\" \"noob-parkour.funnygames.dpdns.org\" \"terminal-tanks.funnygames.dpdns.org\" \"dungeon-scoundrel.funnygames.dpdns.org\"}) and starts_with(http.request.uri.path, \"/releases/\")",
+      "id": "0218902262244f6fb7fcccc1fb9630ef",
+      "last_updated": "2026-12-04T16:12:16.708764Z",
+      "ref": "fg_release_verbatim_html",
+      "version": "1"
+    },
+    "zoneEmailObfuscation": "on",
+    "evidence": "DungeonScoundrel privacy-policy.html public bytes match the checked artifact after the scoped rule is applied."
   }
 }

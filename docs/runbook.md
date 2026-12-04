@@ -71,3 +71,15 @@ Shifting Sands (`shifting-sands`), Vue Tetris (`vue-tetris`, English by default)
 The new game adapters bundle runtime resources and retain stable local save identities. Terminal Tanks vendors a checksummed upstream browser shell, Pyodide and the soundtrack, and serves Python source/runtime archives only under its own profile. Noob's standalone bridge never grants rewarded-ad or purchase success. Dungeon retains guest Classic/Adventure play while cloud-only actions remain unavailable; its root-scoped PWA is excluded from versioned releases. Vue Tetris retains explicit language query overrides and sets the fresh-visit default to English.
 
 The public-verification job allows twenty minutes including browser/dependency installation, based on a previously observed setup timeout; gameplay checks still have their own bounded waits. Build artifacts remain limited to one-day retention. The five new scoped credentials expire 2027-03-01 UTC and passed own-bucket listing/unrelated-bucket denial. Temporary transfer keys and encrypted payloads were removed after secret installation.
+
+## Verbatim release HTML
+
+Cloudflare Email Address Obfuscation can rewrite HTML and insert a decoder script, changing the bytes even though the visible text looks the same. This caused a real public-integrity failure for Dungeon Scoundrel's privacy document. Keep the checksum verification strict.
+
+The configuration rule `fg_release_verbatim_html` in the `http_config_settings` phase disables email obfuscation only for `/releases/` on the twenty-one exact game hosts. It reuses the release cache rule's host/path expression. The zone-wide email-obfuscation setting remains `on`, so the portal and unrelated paths retain their existing behavior. Rule/ruleset IDs and observed state are in the inventory.
+
+Verify by comparing the public privacy document against the frozen artifact: its bytes and SHA256 must match, with no injected `/cdn-cgi/l/email-protection` or `email-decode.min.js`. Successful immutable headers and missing-object no-store behavior must remain unchanged. A partially uploaded failed release stays untouched; rerun all jobs to create a fresh originating build-attempt prefix.
+
+References: [Email Address Obfuscation](https://developers.cloudflare.com/waf/tools/scrape-shield/email-address-obfuscation/) and [Configuration Rules API](https://developers.cloudflare.com/rules/configuration-rules/create-api/).
+
+Rollback removes only the scoped configuration rule; it does not modify R2 objects or change the zone-wide setting. Email-bearing release pages may then fail integrity checks again.
