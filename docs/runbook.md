@@ -44,7 +44,7 @@ The release Cache Rule respects object metadata and disables edge caching for 4x
 
 Smart Tiered Cache is enabled for the zone through `cache/tiered_cache_smart_topology_enable`. It consolidates edge cache misses through an upper tier near R2. The observed configuration is recorded in `infra/inventory.json`.
 
-The response-header rule `fg_game_error_no_store` sets `Cache-Control: no-store` for HTTP 400–599 responses on the sixteen exact game hostnames. It applies to all paths on those hosts. The existing release Cache Rule separately prevents edge caching of errors under `/releases/`; response-header transforms control the headers sent to browsers after Cloudflare's cache decision. Successful immutable releases retain `public, max-age=31536000, immutable`; service workers retain `no-cache, max-age=0, must-revalidate`.
+The response-header rule `fg_game_error_no_store` sets `Cache-Control: no-store` for HTTP 400–599 responses on the twenty-one exact game hostnames. It applies to all paths on those hosts. The existing release Cache Rule separately prevents edge caching of errors under `/releases/`; response-header transforms control the headers sent to browsers after Cloudflare's cache decision. Successful immutable releases retain `public, max-age=31536000, immutable`; service workers retain `no-cache, max-age=0, must-revalidate`.
 
 To verify these settings, read the Smart Tiered Cache setting and request an absent object twice under each release URL. Both responses should be HTTP 404 with `Cache-Control: no-store` and `CF-Cache-Status: BYPASS`. Check successful HTML and release receipts still carry their immutable policy, and check both service-worker scripts still require revalidation. The rule covers 5xx as well; verification does not deliberately generate production server errors.
 
@@ -54,7 +54,7 @@ To roll back this cache change, set Smart Tiered Cache back to `off` and delete 
 
 The per-bucket CI credentials created for this rollout expire **2027-03-01 00:00 UTC**. Before expiry, create replacement Account R2 Object Read & Write tokens scoped to the individual bucket, update its GitHub production secrets, verify a new release and revoke the old token. Never print keys or commit them. The provisioning connector remains separate from CI.
 
-A negative S3 test verified that the 10block key can list its own bucket and receives HTTP 403 for the 2048 bucket. Each of the six newer credentials also passed its own-bucket list test and received HTTP 403 for the 2048 bucket. All sixteen policies use separate exact bucket resources.
+A negative S3 test verified that the 10block key can list its own bucket and receives HTTP 403 for the 2048 bucket. Each of the six newer credentials also passed its own-bucket list test and received HTTP 403 for the 2048 bucket. All twenty-one policies use separate exact bucket resources.
 
 ## Additional browser games
 
@@ -63,3 +63,11 @@ Furnace Choir (`babylonjs-boomer-shooter`), Drive Mad, Junction, Rookie and SPPP
 Furnace Choir bundles Babylon GLSLang/TWGSL helpers so WebGPU initialization needs no external CDN; its iframe also needs `allow-pointer-lock`. Junction and Rookie use locked Vite builds. Drive Mad freezes the browser runtime referenced by its repository using SHA256 checks and publishes local WASM/data assets; it is not a native-source compilation. SPPPD builds its existing single-threaded love.js target for offline races, preserving the existing origin-wide settings/track store.
 
 New credentials expire 2027-03-01 UTC, matching the existing rotation window. All five passed own-bucket listing and unrelated-bucket denial; production environments restrict deployment to their exact default branch. The task-owned encryption key used to transfer one-time credentials was removed after installing the GitHub secrets.
+
+## Further browser games
+
+Shifting Sands (`shifting-sands`), Vue Tetris (`vue-tetris`, English by default), Noob Parkour (`noob-parkour`), Terminal Tanks (`terminal-tanks`) and Dungeon Scoundrel (`dungeon-scoundrel`) each use a dedicated bucket and host. The source repository names and default branches are recorded exactly in the trusted registry.
+
+The new game adapters bundle runtime resources and retain stable local save identities. Terminal Tanks vendors a checksummed upstream browser shell, Pyodide and the soundtrack, and serves Python source/runtime archives only under its own profile. Noob's standalone bridge never grants rewarded-ad or purchase success. Dungeon retains guest Classic/Adventure play while cloud-only actions remain unavailable; its root-scoped PWA is excluded from versioned releases. Vue Tetris retains explicit language query overrides and sets the fresh-visit default to English.
+
+The public-verification job allows twenty minutes including browser/dependency installation, based on a previously observed setup timeout; gameplay checks still have their own bounded waits. Build artifacts remain limited to one-day retention. The five new scoped credentials expire 2027-03-01 UTC and passed own-bucket listing/unrelated-bucket denial. Temporary transfer keys and encrypted payloads were removed after secret installation.

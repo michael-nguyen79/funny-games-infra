@@ -99,6 +99,36 @@
       "repository": "michael-nguyen79/spppd",
       "branch": "master",
       "engine": "love"
+    },
+    {
+      "id": "shifting-sands",
+      "repository": "michael-nguyen79/shifting-sands",
+      "branch": "main",
+      "engine": "littlejs"
+    },
+    {
+      "id": "vue-tetris",
+      "repository": "michael-nguyen79/vue-tetris",
+      "branch": "master",
+      "engine": "vue"
+    },
+    {
+      "id": "noob-parkour",
+      "repository": "michael-nguyen79/NoobParkour",
+      "branch": "main",
+      "engine": "phaser"
+    },
+    {
+      "id": "terminal-tanks",
+      "repository": "michael-nguyen79/TerminalTanks",
+      "branch": "main",
+      "engine": "pyodide"
+    },
+    {
+      "id": "dungeon-scoundrel",
+      "repository": "michael-nguyen79/DungeonScoundrel",
+      "branch": "main",
+      "engine": "static"
     }
   ]
 }

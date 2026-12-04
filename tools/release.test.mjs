@@ -51,6 +51,33 @@ for (const [id, sourceRepository, asset, contentType] of [
   ["junction", "junction", "game.js", "application/javascript"],
   ["rookie", "rookie", "game.js", "application/javascript"],
   ["spppd", "spppd", "game.data", "application/octet-stream"],
+  ["shifting-sands", "shifting-sands", "ship.glb", "model/gltf-binary"],
+  ["shifting-sands", "shifting-sands", "piano.sf3", "application/octet-stream"],
+  ["shifting-sands", "shifting-sands", "music.mid", "audio/midi"],
+  ["shifting-sands", "shifting-sands", "music.m4a", "audio/mp4"],
+  ["vue-tetris", "vue-tetris", "game.js", "application/javascript"],
+  ["noob-parkour", "NoobParkour", "game.js", "application/javascript"],
+  ["noob-parkour", "NoobParkour", "font.fnt", "application/xml"],
+  ["noob-parkour", "NoobParkour", "shader.frag", "text/plain; charset=utf-8"],
+  [
+    "terminal-tanks",
+    "TerminalTanks",
+    "game.py",
+    "text/x-python; charset=utf-8",
+  ],
+  ["terminal-tanks", "TerminalTanks", "python.zip", "application/zip"],
+  [
+    "terminal-tanks",
+    "TerminalTanks",
+    "spectrum.bin",
+    "application/octet-stream",
+  ],
+  [
+    "dungeon-scoundrel",
+    "DungeonScoundrel",
+    "game.js",
+    "application/javascript",
+  ],
 ]) {
   test(`packages ${id} with its trusted repository and public binary/data MIME`, async () => {
     const f = await fixture();
@@ -109,6 +136,14 @@ for (const [id, name] of [
   ["stitchfall", "private.pck.part0"],
   ["stitchfall", "index.pck.part-1"],
   ["stitchfall", "index.wasm.gz"],
+  ["2048", "ship.glb"],
+  ["2048", "piano.sf3"],
+  ["2048", "music.mid"],
+  ["2048", "music.m4a"],
+  ["2048", "game.py"],
+  ["2048", "python.zip"],
+  ["2048", "font.fnt"],
+  ["2048", "shader.frag"],
 ]) {
   test(`rejects unsupported binary path ${name} for ${id}`, async () => {
     const f = await fixture();
