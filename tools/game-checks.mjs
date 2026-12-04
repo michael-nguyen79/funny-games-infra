@@ -6,6 +6,7 @@ import { checkBabylon } from "./game-checks-babylon.mjs";
 import { checkJunction, checkRookie } from "./game-checks-typescript.mjs";
 import { checkSpppd } from "./game-checks-love.mjs";
 import { checkDriveMad } from "./game-checks-drive.mjs";
+import { observeAssetRequests } from "./asset-idle.mjs";
 
 const checks = Object.freeze({
   2048: check2048,
@@ -155,6 +156,7 @@ export async function verifyGameInPortal(
       return route.continue();
     });
     page = await context.newPage();
+    const waitForAssets = observeAssetRequests(page);
     await page.goto(parentUrl, { waitUntil: "domcontentloaded" });
     const frame = page.frameLocator("iframe");
     const child = async () => {
@@ -186,9 +188,11 @@ export async function verifyGameInPortal(
         text,
       );
     await check({ id, page, frame, child, context, logs, marker, waitFor });
-    // Audio worklets can be requested by the first gameplay gesture.
-    await page.waitForLoadState("networkidle", {
-      timeout: Math.min(timeoutMs, 15000),
+    // Include gesture-triggered worklets and media bodies. An iframe reload
+    // with music can leave Chromium's networkidle lifecycle marker unset even
+    // after every request has finished; observe the requests themselves.
+    await waitForAssets({
+      timeoutMs: Math.min(timeoutMs, 15000),
     });
     if (errors.length) throw new Error(errors.join("\n"));
     return { id, console: logs };
