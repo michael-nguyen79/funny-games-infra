@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 
 // Use only real menu/class/map/card inputs. Reading the shipped game state
 // selects a regular card, avoiding optional special-card choice dialogs.
-export async function checkDungeonScoundrel({ frame, child }) {
+export async function checkDungeonScoundrel({ frame, child, waitForAssets }) {
   let game = await child();
   const menuReady = (selector) =>
     game.waitForFunction(
@@ -67,6 +67,7 @@ export async function checkDungeonScoundrel({ frame, child }) {
     ),
     "DungeonScoundrel failed to save played-run progression",
   );
+  await waitForAssets({ timeoutMs: 30000 });
   await game.goto(game.url(), { waitUntil: "domcontentloaded" });
   game = await child();
   await frame.locator("#btnStartAdventure").waitFor();
@@ -93,6 +94,9 @@ export async function checkDungeonScoundrel({ frame, child }) {
   await frame.locator(".adv-node.adv-reachable").first().click();
   await playCard();
   assert.equal(await game.evaluate(() => window.game.mode), "adventure");
+  // Adventure's idle art prefetch can still have response bodies in flight
+  // after card input completes. Drain them before intentionally unloading it.
+  await waitForAssets({ timeoutMs: 30000 });
   await game.goto(game.url(), { waitUntil: "domcontentloaded" });
   game = await child();
   await frame.locator("#btnStartClassic").waitFor();

@@ -205,7 +205,17 @@ export async function verifyGameInPortal(
             .some((line) => line === text || line.startsWith(`${text} `)),
         text,
       );
-    await check({ id, page, frame, child, context, logs, marker, waitFor });
+    await check({
+      id,
+      page,
+      frame,
+      child,
+      context,
+      logs,
+      marker,
+      waitFor,
+      waitForAssets,
+    });
     // Include gesture-triggered worklets and media bodies. An iframe reload
     // with music can leave Chromium's networkidle lifecycle marker unset even
     // after every request has finished; observe the requests themselves.
