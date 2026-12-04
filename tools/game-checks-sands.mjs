@@ -2,7 +2,23 @@ import assert from "node:assert/strict";
 import { observeAssetRequests } from "./asset-idle.mjs";
 import { assertCanvasRendered } from "./render-check.mjs";
 
-export async function checkShiftingSands({ page, frame, child }) {
+export async function checkShiftingSands({ page, frame, child, trace }) {
+  const started = Date.now();
+  let phase = "title";
+  const report = async (key, edge) => {
+    if (trace)
+      trace({
+        elapsedMs: Date.now() - started,
+        phase,
+        key,
+        edge,
+        state: await game.evaluate(() => ({
+          opening: window.__spike.openingPhase(),
+          talk: window.__spike.talk(),
+          dock: window.__spike.dock().phase,
+        })),
+      });
+  };
   const waitForAssets = observeAssetRequests(page);
   let game = await child();
   await game.waitForFunction(() => window.__spike?.title().up);
@@ -16,73 +32,121 @@ export async function checkShiftingSands({ page, frame, child }) {
           requestAnimationFrame(() => requestAnimationFrame(resolve)),
         ),
     );
-  const press = async (key) => {
+  const press = async (key, acknowledged, argument) => {
+    await report(key, "before");
     await page.keyboard.down(key);
     try {
-      await frames();
+      await game.waitForFunction(acknowledged, argument, { timeout: 30000 });
+    } catch (error) {
+      const last = await game.evaluate(() => ({
+        title: window.__spike.title(),
+        opening: window.__spike.openingPhase(),
+        talk: window.__spike.talk(),
+        dock: window.__spike.dock().phase,
+        visit: window.__spike.visit(),
+        menu: window.__spike.menuState(),
+      }));
+      throw new Error(
+        `Shifting Sands ${phase}: ${key} was not acknowledged; last state ${JSON.stringify(last)}`,
+        { cause: error },
+      );
     } finally {
       await page.keyboard.up(key);
     }
-    await frames();
+    await report(key, "after");
   };
   await frames();
   await assertCanvasRendered(page, frame.locator("canvas").first());
   assert.deepEqual(await game.evaluate(() => window.__spike.title().rows), [
     "new",
   ]);
-  await press("Enter");
+  await press("Enter", () => !window.__spike.title().up);
+  await game.waitForFunction(() => window.__spike.openingPhase());
+  phase = "opening";
+  // The original game ignores a skip during its first simulated second.
   await game.waitForFunction(
-    () => !window.__spike.title().up && window.__spike.openingPhase(),
+    () =>
+      !window.__spike.openingPhase() ||
+      window.__spike.openingPhase().total >= 1,
   );
-  const deadline = Date.now() + 150000;
-  while (await game.evaluate(() => !!window.__spike.openingPhase())) {
-    assert.ok(
-      Date.now() < deadline,
-      "Shifting Sands opening never reached the mayor",
-    );
-    await press("Backspace");
-  }
-  const finishTalk = async () => {
-    while (await game.evaluate(() => !!window.__spike.talk())) {
-      assert.ok(
-        Date.now() < deadline,
-        "Shifting Sands conversation ignored player input",
+  for (let transition = 0; transition < 5; transition++) {
+    const opening = await game.evaluate(() => window.__spike.openingPhase());
+    if (!opening) break;
+    if (opening.phase === "trash" && !opening.switched) {
+      // This is real world construction behind the dust, not an input failure.
+      await game.waitForFunction(
+        () =>
+          !window.__spike.openingPhase() ||
+          window.__spike.openingPhase().switched,
       );
-      await press("Enter");
     }
-  };
+    await press(
+      "Backspace",
+      (previous) =>
+        !window.__spike.openingPhase() ||
+        window.__spike.openingPhase().phase !== previous,
+      opening.phase,
+    );
+  }
+  assert.equal(
+    await game.evaluate(() => window.__spike.openingPhase()),
+    undefined,
+    "Shifting Sands opening did not complete its finite phases",
+  );
+  const finishTalk = async () =>
+    finishSandsConversation({
+      readTalk: () => game.evaluate(() => window.__spike.talk()),
+      press: (key, previous) =>
+        press(
+          key,
+          (before) => {
+            const now = window.__spike.talk();
+            return (
+              JSON.stringify(now && [now.node, now.line, now.phase]) !== before
+            );
+          },
+          JSON.stringify([previous.node, previous.line, previous.phase]),
+        ),
+    });
   await game.waitForFunction(() => window.__spike.talk()?.up);
+  phase = "mayor";
   await finishTalk();
+  phase = "village";
   await game.waitForFunction(() => window.__spike.visit().dialUp);
   for (let i = 0; i < 30; i++) {
     const visit = await game.evaluate(() => window.__spike.visit());
     if (visit.focus === "undock") break;
-    await press("ArrowDown");
+    await press(
+      "ArrowDown",
+      (previous) => window.__spike.visit().focus !== previous,
+      visit.focus,
+    );
   }
   assert.equal(
     await game.evaluate(() => window.__spike.visit().focus),
     "undock",
   );
-  // Village choices use a real held confirmation, followed by the first-sail tips.
-  await page.keyboard.down("Enter");
-  try {
-    await game.waitForFunction(
-      () => window.__spike.talk() || window.__spike.dock().phase !== "docked",
-    );
-  } finally {
-    await page.keyboard.up("Enter");
-  }
-  await frames();
+  await press(
+    "Enter",
+    () => window.__spike.talk() || window.__spike.dock().phase !== "docked",
+  );
+  phase = "sailTips";
   await finishTalk();
-  while (
+  phase = "undocking";
+  if (
     await game.evaluate(() =>
       ["docking", "docked", "undocking", "waiting"].includes(
         window.__spike.dock().phase,
       ),
     )
   ) {
-    assert.ok(Date.now() < deadline, "Shifting Sands failed to leave the dock");
-    await press("Backspace");
+    await press(
+      "Backspace",
+      () =>
+        !["docking", "docked", "undocking", "waiting"].includes(
+          window.__spike.dock().phase,
+        ),
+    );
   }
   const before = await game.evaluate(() => window.__spike.sim());
   await page.keyboard.down("ArrowUp");
@@ -105,28 +169,33 @@ export async function checkShiftingSands({ page, frame, child }) {
     await page.keyboard.up("ArrowUp");
   }
   await assertCanvasRendered(page, frame.locator("canvas").first());
-  await press("p");
-  await game.waitForFunction(
+  phase = "settings";
+  await press(
+    "p",
     () =>
       JSON.parse(sessionStorage.getItem("shifting-sands:ui:v1") || "null")
         ?.s === "pause",
   );
-  for (
-    let i = 0;
-    i < 6 &&
-    !(await game.evaluate(() =>
-      window.__spike.menuState().rows.includes("invert"),
-    ));
-    i++
-  )
-    await press("Tab");
+  for (let i = 0; i < 6; i++) {
+    const menu = await game.evaluate(() => window.__spike.menuState());
+    if (menu.rows.includes("invert")) break;
+    await press(
+      "Tab",
+      (previous) => window.__spike.menuState().tab !== previous,
+      menu.tab,
+    );
+  }
   await game.waitForFunction(() =>
     window.__spike.menuState().rows.includes("invert"),
   );
   for (let i = 0; i < 10; i++) {
     const m = await game.evaluate(() => window.__spike.menuState());
     if (m.rows[m.sel] === "invert") break;
-    await press("ArrowDown");
+    await press(
+      "ArrowDown",
+      (previous) => window.__spike.menuState().sel !== previous,
+      m.sel,
+    );
   }
   assert.equal(
     await game.evaluate(() => {
@@ -140,8 +209,8 @@ export async function checkShiftingSands({ page, frame, child }) {
     // Upstream defaults when no settings have been saved yet.
     return { invertY: saved.invertY ?? true, quality: saved.quality ?? "auto" };
   });
-  await press("Enter");
-  await game.waitForFunction(
+  await press(
+    "Enter",
     (previous) =>
       JSON.parse(localStorage.getItem("shift.settings.v1") || "null")
         ?.invertY === !previous,
@@ -179,11 +248,33 @@ export async function checkShiftingSands({ page, frame, child }) {
     Math.hypot(restored.x - saved.run.x, restored.z - saved.run.z) < 2,
     "Shifting Sands lost the saved ship position on reload",
   );
-  await press("Enter");
-  await game.waitForFunction(() => !window.__spike.title().up);
+  phase = "resume";
+  await press("Enter", () => !window.__spike.title().up);
   assert.equal(
     await game.evaluate(() => !!window.__spike.openingPhase()),
     false,
     "Resume replayed New game",
+  );
+}
+
+// A dialogue advances only through real user actions. Each action must be
+// acknowledged before another edge is sent; prior phases consume no budget here.
+export async function finishSandsConversation({ readTalk, press }) {
+  const signature = (talk) =>
+    JSON.stringify(talk && [talk.node, talk.line, talk.phase]);
+  for (let action = 0; action < 32; action++) {
+    const before = await readTalk();
+    if (!before) return;
+    const key = before.phase === "typing" ? "Backspace" : "Enter";
+    await press(key, before);
+    const after = await readTalk();
+    assert.notEqual(
+      signature(after),
+      signature(before),
+      `Shifting Sands ${key} did not advance conversation: ${JSON.stringify(after)}`,
+    );
+  }
+  assert.fail(
+    `Shifting Sands conversation exceeded 32 acknowledged actions: ${JSON.stringify(await readTalk())}`,
   );
 }
