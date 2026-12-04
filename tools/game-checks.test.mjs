@@ -86,6 +86,9 @@ test("portal sandbox matches the real portal and fills its viewport", () => {
     /allow-popups|Cross-Origin-Embedder-Policy|Cross-Origin-Opener-Policy/,
   );
   assert.match(normal, /height:100%/);
+  const sands = portalDocument("shifting-sands", `${origin}/game/index.html`);
+  assert.match(sands, /index\.html\?title=&amp;quality=low/);
+  assert.doesNotMatch(sands, /nointro|auto=/);
   assert.match(
     portalDocument("babylonjs-boomer-shooter", `${origin}/blank`),
     /sandbox="allow-scripts allow-same-origin allow-pointer-lock"/,

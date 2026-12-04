@@ -7,6 +7,10 @@ import { checkJunction, checkRookie } from "./game-checks-typescript.mjs";
 import { checkSpppd } from "./game-checks-love.mjs";
 import { checkDriveMad } from "./game-checks-drive.mjs";
 import { observeAssetRequests } from "./asset-idle.mjs";
+import { checkDungeonScoundrel } from "./game-checks-dungeon.mjs";
+import { checkVueTetris, checkNoobParkour } from "./game-checks-vue-noob.mjs";
+import { checkShiftingSands } from "./game-checks-sands.mjs";
+import { checkTerminalTanks } from "./game-checks-terminal.mjs";
 
 const checks = Object.freeze({
   2048: check2048,
@@ -25,6 +29,11 @@ const checks = Object.freeze({
   junction: checkJunction,
   rookie: checkRookie,
   spppd: checkSpppd,
+  "shifting-sands": checkShiftingSands,
+  "vue-tetris": checkVueTetris,
+  "noob-parkour": checkNoobParkour,
+  "terminal-tanks": checkTerminalTanks,
+  "dungeon-scoundrel": checkDungeonScoundrel,
 });
 export const GAME_IDS = Object.freeze(Object.keys(checks));
 function profile(id) {
@@ -59,6 +68,15 @@ function escapeAttribute(value) {
 }
 export function portalDocument(id, entrypoint) {
   profile(id);
+  if (id === "shifting-sands") {
+    // Upstream skips its title for navigator.webdriver. Exercise the normal
+    // player menu explicitly, with its low render preset for software WebGL;
+    // both are shipped URL options and leave simulation/save data unchanged.
+    const url = new URL(entrypoint);
+    url.searchParams.set("title", "");
+    url.searchParams.set("quality", "low");
+    entrypoint = url.href;
+  }
   return `<!doctype html><html lang="en"><title>Release verification</title><link rel="icon" href="data:,"><style>html,body,iframe{margin:0;width:100%;height:100%;border:0;overflow:hidden}iframe{display:block}</style><iframe title="${id}" sandbox="allow-scripts allow-same-origin${id === "10block" ? " allow-popups" : ""}${id === "babylonjs-boomer-shooter" ? " allow-pointer-lock" : ""}" allow="fullscreen; autoplay; gamepad" src="${escapeAttribute(entrypoint)}"></iframe></html>`;
 }
 

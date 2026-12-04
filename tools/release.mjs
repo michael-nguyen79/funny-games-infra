@@ -56,6 +56,23 @@ const types = {
   ".txt": "text/plain; charset=utf-8",
   ".md": "text/plain; charset=utf-8",
 };
+const gameTypes = {
+  "noob-parkour": {
+    ".fnt": "application/xml",
+    ".frag": "text/plain; charset=utf-8",
+  },
+  "shifting-sands": {
+    ".glb": "model/gltf-binary",
+    ".m4a": "audio/mp4",
+    ".mid": "audio/midi",
+    ".sf3": "application/octet-stream",
+  },
+  "terminal-tanks": {
+    ".py": "text/x-python; charset=utf-8",
+    ".zip": "application/zip",
+    ".bin": "application/octet-stream",
+  },
+};
 const privateRoots = new Set([
   "node_modules",
   "src",
@@ -100,7 +117,8 @@ function fileMetadata(id, filename) {
   validateAssetPath(id, filename);
   const extension = path.extname(filename).toLowerCase();
   const contentType =
-    (id === "babylonjs-boomer-shooter" && extension === ".bin") ||
+    gameTypes[id]?.[extension] ??
+    ((id === "babylonjs-boomer-shooter" && extension === ".bin") ||
     (["spppd", "drive-mad"].includes(id) && extension === ".data")
       ? "application/octet-stream"
       : id === "stitchfall" &&
@@ -108,7 +126,7 @@ function fileMetadata(id, filename) {
         ? "application/octet-stream"
         : extension === ".pck" && !games.get(id)?.engine?.startsWith("godot")
           ? undefined
-          : types[extension];
+          : types[extension]);
   if (!contentType) throw new Error(`Unsupported public asset: ${filename}`);
   const cacheControl = /(^|\/)(sw|service-worker)\.js$/i.test(filename)
     ? revalidate

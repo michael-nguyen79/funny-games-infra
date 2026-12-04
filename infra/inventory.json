@@ -1,5 +1,5 @@
 {
-  "observedAt": "2026-12-01T19:06:04.282230+00:00",
+  "observedAt": "2026-12-04T11:28:54.950Z",
   "accountId": "3c2ef881b8eb96e99be1e3478a1b8678",
   "zoneId": "f1f86116e9721825ce9bf21df47e2629",
   "zone": "funnygames.dpdns.org",
@@ -368,6 +368,166 @@
         "repository": "michael-nguyen79/spppd",
         "branch": "master"
       }
+    },
+    {
+      "id": "shifting-sands",
+      "bucket": "fg-game-shifting-sands-prod",
+      "bucketSettings": {
+        "name": "fg-game-shifting-sands-prod",
+        "creation_date": "2026-12-04T11:19:40.705Z",
+        "location": "APAC",
+        "storage_class": "Standard",
+        "jurisdiction": "default"
+      },
+      "customDomains": [
+        {
+          "domain": "shifting-sands.funnygames.dpdns.org",
+          "status": {
+            "ssl": "active",
+            "ownership": "active"
+          },
+          "zoneId": "f1f86116e9721825ce9bf21df47e2629",
+          "zoneName": "funnygames.dpdns.org",
+          "minTLS": "1.2",
+          "enabled": true
+        }
+      ],
+      "managedPublicAccess": false,
+      "ciCredential": {
+        "tokenId": "cf2d4f3b9476410e81431d65312ab40e",
+        "expiresOn": "2027-03-01T00:00:00Z",
+        "environment": "production",
+        "repository": "michael-nguyen79/shifting-sands",
+        "branch": "main"
+      }
+    },
+    {
+      "id": "vue-tetris",
+      "bucket": "fg-game-vue-tetris-prod",
+      "bucketSettings": {
+        "name": "fg-game-vue-tetris-prod",
+        "creation_date": "2026-12-04T11:19:49.018Z",
+        "location": "APAC",
+        "storage_class": "Standard",
+        "jurisdiction": "default"
+      },
+      "customDomains": [
+        {
+          "domain": "vue-tetris.funnygames.dpdns.org",
+          "status": {
+            "ssl": "active",
+            "ownership": "active"
+          },
+          "zoneId": "f1f86116e9721825ce9bf21df47e2629",
+          "zoneName": "funnygames.dpdns.org",
+          "minTLS": "1.2",
+          "enabled": true
+        }
+      ],
+      "managedPublicAccess": false,
+      "ciCredential": {
+        "tokenId": "af1e06ae8b27586f267b341aa7c7968e",
+        "expiresOn": "2027-03-01T00:00:00Z",
+        "environment": "production",
+        "repository": "michael-nguyen79/vue-tetris",
+        "branch": "master"
+      }
+    },
+    {
+      "id": "noob-parkour",
+      "bucket": "fg-game-noob-parkour-prod",
+      "bucketSettings": {
+        "name": "fg-game-noob-parkour-prod",
+        "creation_date": "2026-12-04T11:19:56.360Z",
+        "location": "APAC",
+        "storage_class": "Standard",
+        "jurisdiction": "default"
+      },
+      "customDomains": [
+        {
+          "domain": "noob-parkour.funnygames.dpdns.org",
+          "status": {
+            "ssl": "active",
+            "ownership": "active"
+          },
+          "zoneId": "f1f86116e9721825ce9bf21df47e2629",
+          "zoneName": "funnygames.dpdns.org",
+          "minTLS": "1.2",
+          "enabled": true
+        }
+      ],
+      "managedPublicAccess": false,
+      "ciCredential": {
+        "tokenId": "f80435306ec3771bc10115db40505213",
+        "expiresOn": "2027-03-01T00:00:00Z",
+        "environment": "production",
+        "repository": "michael-nguyen79/NoobParkour",
+        "branch": "main"
+      }
+    },
+    {
+      "id": "terminal-tanks",
+      "bucket": "fg-game-terminal-tanks-prod",
+      "bucketSettings": {
+        "name": "fg-game-terminal-tanks-prod",
+        "creation_date": "2026-12-04T11:20:03.734Z",
+        "location": "APAC",
+        "storage_class": "Standard",
+        "jurisdiction": "default"
+      },
+      "customDomains": [
+        {
+          "domain": "terminal-tanks.funnygames.dpdns.org",
+          "status": {
+            "ssl": "active",
+            "ownership": "active"
+          },
+          "zoneId": "f1f86116e9721825ce9bf21df47e2629",
+          "zoneName": "funnygames.dpdns.org",
+          "minTLS": "1.2",
+          "enabled": true
+        }
+      ],
+      "managedPublicAccess": false,
+      "ciCredential": {
+        "tokenId": "ad108cad5eddcb6ba75fdd66050bf245",
+        "expiresOn": "2027-03-01T00:00:00Z",
+        "environment": "production",
+        "repository": "michael-nguyen79/TerminalTanks",
+        "branch": "main"
+      }
+    },
+    {
+      "id": "dungeon-scoundrel",
+      "bucket": "fg-game-dungeon-scoundrel-prod",
+      "bucketSettings": {
+        "name": "fg-game-dungeon-scoundrel-prod",
+        "creation_date": "2026-12-04T11:20:12.167Z",
+        "location": "APAC",
+        "storage_class": "Standard",
+        "jurisdiction": "default"
+      },
+      "customDomains": [
+        {
+          "domain": "dungeon-scoundrel.funnygames.dpdns.org",
+          "status": {
+            "ssl": "active",
+            "ownership": "active"
+          },
+          "zoneId": "f1f86116e9721825ce9bf21df47e2629",
+          "zoneName": "funnygames.dpdns.org",
+          "minTLS": "1.2",
+          "enabled": true
+        }
+      ],
+      "managedPublicAccess": false,
+      "ciCredential": {
+        "tokenId": "6130fec410345a5f4a19b9a550a65e8e",
+        "expiresOn": "2027-03-01T00:00:00Z",
+        "environment": "production",
+        "repository": "michael-nguyen79/DungeonScoundrel",
+        "branch": "main"
+      }
     }
   ],
   "rulesets": [
@@ -375,13 +535,13 @@
       "id": "6baecf3010aa461289ec92b90101383d",
       "phase": "http_request_cache_settings",
       "name": "Funny Games immutable releases",
-      "version": "3"
+      "version": "4"
     },
     {
       "id": "aa104a2368854ef59a9d22c444b2577f",
       "phase": "http_response_headers_transform",
       "name": "Funny Games game headers",
-      "version": "6"
+      "version": "8"
     }
   ],
   "credentialExpiry": "2027-03-01T00:00:00Z",
@@ -421,11 +581,11 @@
       },
       "description": "Funny Games versioned artifacts; never cache errors",
       "enabled": true,
-      "expression": "(http.host in {\"2048.funnygames.dpdns.org\" \"10block.funnygames.dpdns.org\" \"ordinary-puzzles.funnygames.dpdns.org\" \"pocket-aces.funnygames.dpdns.org\" \"rush.funnygames.dpdns.org\" \"rota.funnygames.dpdns.org\" \"supertux-classic.funnygames.dpdns.org\" \"mah.funnygames.dpdns.org\" \"openhole.funnygames.dpdns.org\" \"stitchfall.funnygames.dpdns.org\" \"tiny-crate.funnygames.dpdns.org\" \"babylonjs-boomer-shooter.funnygames.dpdns.org\" \"drive-mad.funnygames.dpdns.org\" \"junction.funnygames.dpdns.org\" \"rookie.funnygames.dpdns.org\" \"spppd.funnygames.dpdns.org\"}) and starts_with(http.request.uri.path, \"/releases/\")",
+      "expression": "(http.host in {\"2048.funnygames.dpdns.org\" \"10block.funnygames.dpdns.org\" \"ordinary-puzzles.funnygames.dpdns.org\" \"pocket-aces.funnygames.dpdns.org\" \"rush.funnygames.dpdns.org\" \"rota.funnygames.dpdns.org\" \"supertux-classic.funnygames.dpdns.org\" \"mah.funnygames.dpdns.org\" \"openhole.funnygames.dpdns.org\" \"stitchfall.funnygames.dpdns.org\" \"tiny-crate.funnygames.dpdns.org\" \"babylonjs-boomer-shooter.funnygames.dpdns.org\" \"drive-mad.funnygames.dpdns.org\" \"junction.funnygames.dpdns.org\" \"rookie.funnygames.dpdns.org\" \"spppd.funnygames.dpdns.org\" \"shifting-sands.funnygames.dpdns.org\" \"vue-tetris.funnygames.dpdns.org\" \"noob-parkour.funnygames.dpdns.org\" \"terminal-tanks.funnygames.dpdns.org\" \"dungeon-scoundrel.funnygames.dpdns.org\"}) and starts_with(http.request.uri.path, \"/releases/\")",
       "id": "2ee64f9627ba4d73863b972dd7015781",
-      "last_updated": "2026-12-01T18:58:06.03394Z",
+      "last_updated": "2026-12-04T11:21:10.658617Z",
       "ref": "fg_immutable_releases",
-      "version": "3"
+      "version": "4"
     },
     "errorResponseHeaders": {
       "action": "rewrite",
@@ -439,11 +599,11 @@
       },
       "description": "Never store game error responses in browser caches",
       "enabled": true,
-      "expression": "(http.host in {\"2048.funnygames.dpdns.org\" \"10block.funnygames.dpdns.org\" \"ordinary-puzzles.funnygames.dpdns.org\" \"pocket-aces.funnygames.dpdns.org\" \"rush.funnygames.dpdns.org\" \"rota.funnygames.dpdns.org\" \"supertux-classic.funnygames.dpdns.org\" \"mah.funnygames.dpdns.org\" \"openhole.funnygames.dpdns.org\" \"stitchfall.funnygames.dpdns.org\" \"tiny-crate.funnygames.dpdns.org\" \"babylonjs-boomer-shooter.funnygames.dpdns.org\" \"drive-mad.funnygames.dpdns.org\" \"junction.funnygames.dpdns.org\" \"rookie.funnygames.dpdns.org\" \"spppd.funnygames.dpdns.org\"}) and (http.response.code ge 400 and http.response.code le 599)",
+      "expression": "(http.host in {\"2048.funnygames.dpdns.org\" \"10block.funnygames.dpdns.org\" \"ordinary-puzzles.funnygames.dpdns.org\" \"pocket-aces.funnygames.dpdns.org\" \"rush.funnygames.dpdns.org\" \"rota.funnygames.dpdns.org\" \"supertux-classic.funnygames.dpdns.org\" \"mah.funnygames.dpdns.org\" \"openhole.funnygames.dpdns.org\" \"stitchfall.funnygames.dpdns.org\" \"tiny-crate.funnygames.dpdns.org\" \"babylonjs-boomer-shooter.funnygames.dpdns.org\" \"drive-mad.funnygames.dpdns.org\" \"junction.funnygames.dpdns.org\" \"rookie.funnygames.dpdns.org\" \"spppd.funnygames.dpdns.org\" \"shifting-sands.funnygames.dpdns.org\" \"vue-tetris.funnygames.dpdns.org\" \"noob-parkour.funnygames.dpdns.org\" \"terminal-tanks.funnygames.dpdns.org\" \"dungeon-scoundrel.funnygames.dpdns.org\"}) and (http.response.code ge 400 and http.response.code le 599)",
       "id": "d095f2859d83436fb7567e76fc7f7a77",
-      "last_updated": "2026-12-01T18:58:09.64406Z",
+      "last_updated": "2026-12-04T11:21:15.701522Z",
       "ref": "fg_game_error_no_store",
-      "version": "3"
+      "version": "4"
     }
   }
 }
