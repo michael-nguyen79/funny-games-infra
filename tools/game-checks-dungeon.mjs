@@ -4,6 +4,13 @@ import assert from "node:assert/strict";
 // selects a regular card, avoiding optional special-card choice dialogs.
 export async function checkDungeonScoundrel({ frame, child }) {
   let game = await child();
+  const menuReady = (selector) =>
+    game.waitForFunction(
+      (button) =>
+        window.game &&
+        typeof document.querySelector(button)?.onclick === "function",
+      selector,
+    );
   await frame.locator("#btnStartClassic").waitFor();
   assert.equal(await frame.locator("#btnGoogleLogin").isDisabled(), true);
   assert.equal(
@@ -11,9 +18,12 @@ export async function checkDungeonScoundrel({ frame, child }) {
     true,
   );
   const start = async (mode) => {
-    await frame
-      .locator(mode === "classic" ? "#btnStartClassic" : "#btnStartAdventure")
-      .click();
+    const selector =
+      mode === "classic" ? "#btnStartClassic" : "#btnStartAdventure";
+    // The HTML button is visible while the ES module is still downloading.
+    // Wait for the shipped game and its real handler before the one menu click.
+    await menuReady(selector);
+    await frame.locator(selector).click();
     await frame.locator("#playerNameInput").fill("R2Guest");
     await frame
       .locator('#difficultySelector [data-difficulty="normal"]')
@@ -86,6 +96,7 @@ export async function checkDungeonScoundrel({ frame, child }) {
   await game.goto(game.url(), { waitUntil: "domcontentloaded" });
   game = await child();
   await frame.locator("#btnStartClassic").waitFor();
+  await menuReady("#btnStartClassic");
   assert.equal(
     await game.evaluate(() => localStorage.getItem("scoundrel_lifetime_stats")),
     progress,
