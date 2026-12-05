@@ -32,70 +32,59 @@ const successor = () => ({
 });
 const check = (records = [failure(), successor()], events = [playing()]) =>
   validateSandsMediaCancellations({ records, events });
-test("metadata-tail replacement requires a completed successful range and decoded playback", () =>
-  assert.deepEqual(check(), [url]));
-test("a pre-header cancellation needs a successful completed replacement", () => {
+test("a decoded successful media request can cancel redundant bytes without a DOM event", () =>
+  assert.deepEqual(check([failure()]), [url]));
+test("pre-header cancellation requires successful HTTP evidence for the same source", () => {
   assert.deepEqual(check([{ ...failure(), status: undefined }, successor()]), [
     url,
   ]);
   assert.throws(
-    () =>
-      check(
-        [{ ...failure(), status: undefined }],
-        [playing(), { url, event: "seeked", at: 20 }],
-      ),
+    () => check([{ ...failure(), status: undefined }]),
     /successful HTTP/,
   );
-});
-test("a decoded source reset or seek acknowledges a successful media cancellation", () => {
-  for (const event of ["abort", "emptied", "seeking", "seeked", "pagehide"])
-    assert.deepEqual(check([failure()], [playing(), { url, event, at: 20 }]), [
-      url,
-    ]);
-});
-test("inert media and resets without decoded playback fail", () => {
-  assert.throws(() => check([failure(), successor()], []), /decoded playback/);
-  assert.throws(
-    () => check([failure()], [{ url, event: "abort", at: 20 }]),
-    /decoded playback/,
-  );
-});
-test("a bare abort, unrelated source, or unfinished replacement fails", () => {
-  assert.throws(() => check([failure()], [playing()]), /lifecycle/);
-  assert.throws(
-    () => check([failure(), { ...successor(), url: url + "other" }]),
-    /lifecycle/,
-  );
-  assert.throws(
-    () => check([failure(), { ...successor(), finished: undefined }]),
-    /lifecycle/,
-  );
-});
-test("HTTP errors and other network failures cannot be reclassified", () => {
-  for (const status of [404, 416, 500])
-    assert.throws(
-      () => check([{ ...failure(), status }, successor()]),
-      /successful HTTP/,
-    );
   assert.throws(
     () =>
       check([
-        { ...failure(), error: "net::ERR_CONNECTION_RESET" },
-        successor(),
+        { ...failure(), status: undefined },
+        { ...successor(), url: url + "other" },
       ]),
+    /successful HTTP/,
+  );
+});
+test("queued media observations do not require a presentation-time coincidence", () =>
+  assert.deepEqual(check([failure()], [{ ...playing(), at: 150000 }]), [url]));
+test("inert or metadata-only playback remains a failure", () => {
+  for (const events of [
+    [],
+    [{ ...playing(), time: 0 }],
+    [{ ...playing(), ready: 1 }],
+    [{ ...playing(), paused: true }],
+  ])
+    assert.throws(() => check(undefined, events), /decoded playback/);
+});
+test("decoded playback for another source cannot acknowledge this asset", () =>
+  assert.throws(
+    () => check(undefined, [{ ...playing(), url: url + "other" }]),
+    /decoded playback/,
+  ));
+test("HTTP errors, non-media requests and genuine network failures remain fatal", () => {
+  for (const status of [404, 416, 500])
+    assert.throws(() => check([{ ...failure(), status }]), /successful HTTP/);
+  assert.throws(
+    () => check([{ ...failure(), error: "net::ERR_CONNECTION_RESET" }]),
     /network failure/,
   );
   assert.throws(
-    () => check([{ ...failure(), type: "fetch" }, successor()]),
+    () => check([{ ...failure(), type: "fetch" }]),
     /media request/,
   );
 });
-test("decode errors fail even with later playback and valid ranges", () =>
+test("decoder errors fail even after earlier decoded playback", () =>
   assert.throws(
     () =>
       check(undefined, [
         playing(),
-        { url, event: "error", error: "decode failed", at: 20 },
+        { url, event: "error", error: "decode failed" },
       ]),
     /decode failed/,
   ));

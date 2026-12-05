@@ -25,7 +25,7 @@ export async function checkShiftingSands({
       });
   };
   let game = await child();
-  await game.waitForFunction(() => window.__spike?.title().up);
+  await waitForSandsState(game, () => window.__spike?.title().up);
   // portalDocument uses upstream's title/quality URL options to undo webdriver's
   // title skip and fit software WebGL. Neither option changes simulation state.
   await frame.locator("body").click({ position: { x: 8, y: 8 } });
@@ -40,7 +40,7 @@ export async function checkShiftingSands({
     await report(key, "before");
     await page.keyboard.down(key);
     try {
-      await game.waitForFunction(acknowledged, argument, { timeout });
+      await waitForSandsState(game, acknowledged, argument, timeout);
     } catch (error) {
       const last = await game.evaluate(() => ({
         title: window.__spike.title(),
@@ -65,10 +65,11 @@ export async function checkShiftingSands({
     "new",
   ]);
   await press("Enter", () => !window.__spike.title().up);
-  await game.waitForFunction(() => window.__spike.openingPhase());
+  await waitForSandsState(game, () => window.__spike.openingPhase());
   phase = "opening";
   // The original game ignores a skip during its first simulated second.
-  await game.waitForFunction(
+  await waitForSandsState(
+    game,
     () =>
       !window.__spike.openingPhase() ||
       window.__spike.openingPhase().total >= 1,
@@ -78,7 +79,8 @@ export async function checkShiftingSands({
     if (!opening) break;
     if (opening.phase === "trash" && !opening.switched) {
       // This is real world construction behind the dust, not an input failure.
-      await game.waitForFunction(
+      await waitForSandsState(
+        game,
         () =>
           !window.__spike.openingPhase() ||
           window.__spike.openingPhase().switched,
@@ -116,11 +118,11 @@ export async function checkShiftingSands({
           JSON.stringify([previous.node, previous.line, previous.phase]),
         ),
     });
-  await game.waitForFunction(() => window.__spike.talk()?.up);
+  await waitForSandsState(game, () => window.__spike.talk()?.up);
   phase = "mayor";
   await finishTalk();
   phase = "village";
-  await game.waitForFunction(() => window.__spike.visit().dialUp);
+  await waitForSandsState(game, () => window.__spike.visit().dialUp);
   for (let i = 0; i < 30; i++) {
     const visit = await game.evaluate(() => window.__spike.visit());
     if (visit.focus === "undock") break;
@@ -159,14 +161,19 @@ export async function checkShiftingSands({
   const before = await game.evaluate(() => window.__spike.sim());
   await page.keyboard.down("ArrowUp");
   try {
-    await game.waitForFunction(({ x, z }) => {
-      const s = window.__spike.sim();
-      return Math.hypot(s.x - x, s.z - z) > 5;
-    }, before);
+    await waitForSandsState(
+      game,
+      ({ x, z }) => {
+        const s = window.__spike.sim();
+        return Math.hypot(s.x - x, s.z - z) > 5;
+      },
+      before,
+    );
     const heading = await game.evaluate(() => window.__spike.sim().heading);
     await page.keyboard.down("ArrowRight");
     try {
-      await game.waitForFunction(
+      await waitForSandsState(
+        game,
         (start) => Math.abs(window.__spike.sim().heading - start) > 0.04,
         heading,
       );
@@ -193,7 +200,7 @@ export async function checkShiftingSands({
       menu.tab,
     );
   }
-  await game.waitForFunction(() =>
+  await waitForSandsState(game, () =>
     window.__spike.menuState().rows.includes("invert"),
   );
   for (let i = 0; i < 10; i++) {
@@ -240,7 +247,7 @@ export async function checkShiftingSands({
   await waitForAssets({ timeoutMs: 30000 });
   await game.goto(game.url(), { waitUntil: "domcontentloaded" });
   game = await child();
-  await game.waitForFunction(() => window.__spike?.title().up);
+  await waitForSandsState(game, () => window.__spike?.title().up);
   assert.equal(
     await game.evaluate(() => window.__spike.title().returning),
     true,
@@ -285,4 +292,9 @@ export async function finishSandsConversation({ readTalk, press }) {
   assert.fail(
     `Shifting Sands conversation exceeded 32 acknowledged actions: ${JSON.stringify(await readTalk())}`,
   );
+}
+
+// Logic may complete before the renderer presents its next animation frame.
+export function waitForSandsState(frame, predicate, argument, timeout) {
+  return frame.waitForFunction(predicate, argument, { timeout, polling: 50 });
 }
