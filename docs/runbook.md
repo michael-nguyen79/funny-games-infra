@@ -83,3 +83,25 @@ Verify by comparing the public privacy document against the frozen artifact: its
 References: [Email Address Obfuscation](https://developers.cloudflare.com/waf/tools/scrape-shield/email-address-obfuscation/) and [Configuration Rules API](https://developers.cloudflare.com/rules/configuration-rules/create-api/).
 
 Rollback removes only the scoped configuration rule; it does not modify R2 objects or change the zone-wide setting. Email-bearing release pages may then fail integrity checks again.
+
+### Shifting Sands media verification
+
+Chromium may cancel a redundant Ogg byte range while reading tail metadata,
+seeking or releasing an Audio source. The Sands-only observer accepts only
+same-release music requests with `net::ERR_ABORTED`, successful HTTP evidence,
+matching lifecycle/range replacement and decoded playback. Each observed music
+URL also receives a full HTTP 200 body/MIME/length check. Other network failures,
+HTTP errors, media decoder errors and non-media cancellations remain fatal.
+Streaming music uses this check instead of waiting for every media body to end;
+all other assets retain the normal idle checks. Game audio and save data are
+unchanged.
+
+The local exact-object server supports HEAD and single byte-range GET responses
+with Content-Length, Content-Range and Accept-Ranges. Unknown paths remain 404;
+unsatisfiable ranges return 416. Malformed or unsupported range syntax is ignored
+with a complete 200, as permitted by [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html#name-range).
+This models [Cloudflare media range delivery](https://developers.cloudflare.com/cache/reference/range-requests/)
+more closely. Source CI runs a native Chromium metadata/seek regression and
+negative cases for inert playback, 404, broken transport, corrupt audio and
+non-media cancellation. [HTML media loading](https://html.spec.whatwg.org/multipage/media.html#dom-media-load)
+explains why a source reset can intentionally abort a fetch.

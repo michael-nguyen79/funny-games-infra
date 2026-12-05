@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
 import { readBundle } from "./release.mjs";
+import { respondToObject } from "./object-response.mjs";
 import {
   chromiumLaunchOptions,
   gameViewport,
@@ -25,15 +26,14 @@ const server = createServer(async (req, res) => {
     const file = map.get(pathname);
     if (!file) {
       servingErrors.push(`404 ${pathname}`);
-      res.writeHead(404);
-      res.end("Not found");
+      respondToObject(req, res);
       return;
     }
-    res.writeHead(200, {
-      "content-type": file.contentType,
-      "cache-control": file.cacheControl,
+    respondToObject(req, res, {
+      bytes: await readFile(`${root}/files/${file.path}`),
+      contentType: file.contentType,
+      cacheControl: file.cacheControl,
     });
-    res.end(await readFile(`${root}/files/${file.path}`));
   } catch (error) {
     servingErrors.push(error.message);
     res.writeHead(500);
