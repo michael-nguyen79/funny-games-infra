@@ -36,11 +36,11 @@ export async function checkShiftingSands({
           requestAnimationFrame(() => requestAnimationFrame(resolve)),
         ),
     );
-  const press = async (key, acknowledged, argument) => {
+  const press = async (key, acknowledged, argument, timeout = 30000) => {
     await report(key, "before");
     await page.keyboard.down(key);
     try {
-      await game.waitForFunction(acknowledged, argument, { timeout: 30000 });
+      await game.waitForFunction(acknowledged, argument, { timeout });
     } catch (error) {
       const last = await game.evaluate(() => ({
         title: window.__spike.title(),
@@ -90,6 +90,10 @@ export async function checkShiftingSands({
         !window.__spike.openingPhase() ||
         window.__spike.openingPhase().phase !== previous,
       opening.phase,
+      // Skipping can synchronously construct the next complete rendered world.
+      // Its next RAF acknowledgment needs the same budget as initial startup,
+      // rather than the short budget for an ordinary dialogue/menu input.
+      180000,
     );
   }
   assert.equal(
