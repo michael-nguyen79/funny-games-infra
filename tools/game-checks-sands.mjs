@@ -1,8 +1,13 @@
 import assert from "node:assert/strict";
-import { observeAssetRequests } from "./asset-idle.mjs";
 import { assertCanvasRendered } from "./render-check.mjs";
 
-export async function checkShiftingSands({ page, frame, child, trace }) {
+export async function checkShiftingSands({
+  page,
+  frame,
+  child,
+  trace,
+  waitForAssets,
+}) {
   const started = Date.now();
   let phase = "title";
   const report = async (key, edge) => {
@@ -19,7 +24,6 @@ export async function checkShiftingSands({ page, frame, child, trace }) {
         })),
       });
   };
-  const waitForAssets = observeAssetRequests(page);
   let game = await child();
   await game.waitForFunction(() => window.__spike?.title().up);
   // portalDocument uses upstream's title/quality URL options to undo webdriver's

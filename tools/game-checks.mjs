@@ -11,6 +11,7 @@ import { checkDungeonScoundrel } from "./game-checks-dungeon.mjs";
 import { checkVueTetris, checkNoobParkour } from "./game-checks-vue-noob.mjs";
 import { checkShiftingSands } from "./game-checks-sands.mjs";
 import { checkTerminalTanks } from "./game-checks-terminal.mjs";
+import { observeSandsMedia } from "./sands-media.mjs";
 
 const checks = Object.freeze({
   2048: check2048,
@@ -112,7 +113,7 @@ export async function verifyGameInPortal(
   context.setDefaultNavigationTimeout(Math.min(timeoutMs, 30000));
   const errors = [],
     logs = [];
-  let page;
+  let page, media;
   const watch = (tab) => {
     tab.on("pageerror", (error) => errors.push(error.message));
     tab.on("console", (message) => {
@@ -140,7 +141,10 @@ export async function verifyGameInPortal(
         errors.push(`${response.status()} ${response.url()}`);
     });
     tab.on("requestfailed", (request) => {
-      if (new URL(request.url()).origin === expected)
+      if (
+        new URL(request.url()).origin === expected &&
+        !media?.handles(request)
+      )
         errors.push(
           `Failed runtime request: ${request.url()} (${request.failure()?.errorText})`,
         );
@@ -148,6 +152,8 @@ export async function verifyGameInPortal(
   };
   context.on("page", watch);
   try {
+    if (id === "shifting-sands")
+      media = await observeSandsMedia(context, entrypoint);
     await context.route("**/*", (route) => {
       const url = route.request().url();
       if (url === parentUrl)
@@ -174,7 +180,9 @@ export async function verifyGameInPortal(
       return route.continue();
     });
     page = await context.newPage();
-    const waitForAssets = observeAssetRequests(page);
+    const waitForAssets = observeAssetRequests(page, {
+      ignoreRequest: media?.observes,
+    });
     await page.goto(parentUrl, { waitUntil: "domcontentloaded" });
     const frame = page.frameLocator("iframe");
     const child = async () => {
@@ -222,6 +230,7 @@ export async function verifyGameInPortal(
     await waitForAssets({
       timeoutMs: Math.min(timeoutMs, 15000),
     });
+    await media?.verify();
     if (errors.length) throw new Error(errors.join("\n"));
     return { id, console: logs };
   } catch (error) {
